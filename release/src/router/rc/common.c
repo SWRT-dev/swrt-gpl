@@ -689,15 +689,15 @@ void gen_conntrack_conf(void)
 	struct sysinfo sys;
 	sysinfo(&sys);
 	nvram_set("ct_tcp_timeout", "300 300 120 60 30 30 30 10 30 30");
-	if(sys.totalram >= RAM_1GB){
+	if((sys.totalram * sys.mem_unit) >= RAM_1GB){
 		nvram_set("ct_hashsize", "65536");
 		nvram_set("ct_expect_max", "16384");
 		nvram_set("ct_max", "300000");
-	}else if(sys.totalram >= RAM_512M && sys.freeram >= RAM_128M){
+	}else if((sys.totalram * sys.mem_unit) >= RAM_512M && (sys.freeram * sys.mem_unit) >= RAM_128M){
 		nvram_set("ct_hashsize", "32768");
 		nvram_set("ct_expect_max", "16384");
 		nvram_set("ct_max", "300000");
-	}else if(sys.totalram >= RAM_256M && sys.freeram >= RAM_128M){
+	}else if((sys.totalram * sys.mem_unit) >= RAM_256M && (sys.freeram * sys.mem_unit) >= RAM_128M){
 		nvram_set("ct_hashsize", "16384");
 		nvram_set("ct_expect_max", "16384");
 		nvram_set("ct_max", "150000");
