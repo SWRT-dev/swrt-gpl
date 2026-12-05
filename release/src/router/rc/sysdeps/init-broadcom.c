@@ -3605,6 +3605,22 @@ static void overclock(void)
 
 void init_others(void)
 {
+	int fd;
+
+	if ((fd = open("/proc/irq/163/smp_affinity", O_RDWR)) >= 0) {
+		close(fd);
+		if(check_if_dir_exist("/proc/irq/179/eth%%d"))
+			f_write_string("/proc/irq/179/smp_affinity", "1", 0, 0);	// eth0
+		else
+			f_write_string("/proc/irq/180/smp_affinity", "1", 0, 0);	// eth0
+		f_write_string("/proc/irq/163/smp_affinity", "2", 0, 0);	// eth1 or eth1/eth2
+		f_write_string("/proc/irq/169/smp_affinity", "2", 0, 0);	// eth2 or eth3
+
+		if (!nvram_get_int("stop_tweak_usb")) {
+			f_write_string("/proc/irq/111/smp_affinity", "2", 0, 0);		// ehci, ohci
+			f_write_string("/proc/irq/112/smp_affinity", "2", 0, 0);		// xhci
+		}
+	}
 	if (nvram_match("enable_samba", "1"))
 		nvram_set("txworkq", "1");
 	else
