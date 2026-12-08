@@ -732,11 +732,6 @@ else
 endif
 
 dhd_sysdep:
-ifeq ($(BCM7),y)
-	-cp -rf $(LINUXDIR)/brcm/arm/dhd/src/dhd/sys/43602/*.o $(LINUXDIR)/brcm/arm/dhd/src/dhd/sys/
-else
-	-cp -rf $(LINUXDIR)/brcm/arm/dhd/src/dhd/sys/4366/*.o $(LINUXDIR)/brcm/arm/dhd/src/dhd/sys/
-endif
 ifeq ($(R7000P),y)
 ifeq ($(wildcard $(LINUXDIR)/brcm/arm/wl/clm/src/*.c),)
 	rm -rf $(LINUXDIR)/brcm/arm/wl
