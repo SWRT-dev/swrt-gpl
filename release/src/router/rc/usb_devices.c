@@ -2724,7 +2724,7 @@ FILE *fp = NULL;
 } \
 )
 
-#ifdef RTCONFIG_BCMARM
+#if 0 //def RTCONFIG_BCMARM
 
 #define LOCK_FILE      "/tmp/hotplug_block_lock"
 

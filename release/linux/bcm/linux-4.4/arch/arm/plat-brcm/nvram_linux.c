@@ -539,7 +539,7 @@ extern void _nvram_exit(void);
 
 /* Globals */
 static DEFINE_SPINLOCK(nvram_lock);
-static struct semaphore nvram_sem;
+static struct mutex nvram_sem;
 static unsigned long nvram_offset = 0;
 static int nvram_major = -1;
 static struct class *nvram_class = NULL;
@@ -740,7 +740,7 @@ nvram_nflash_commit(void)
 		return -ENOMEM;
 	}
 
-	down(&nvram_sem);
+	mutex_lock(&nvram_sem);
 
 	offset = 0;
 	header = (struct nvram_header *)buf;
@@ -765,7 +765,7 @@ nvram_nflash_commit(void)
 	}
 
 done:
-	up(&nvram_sem);
+	mutex_unlock(&nvram_sem);
 	MMFREE(buf);
 
 	return ret;
@@ -801,14 +801,15 @@ nvram_commit(void)
 	if (nvram_mtd->type == MTD_NANDFLASH)
 		return nvram_nflash_commit();
 #endif
+	mutex_lock(&nvram_sem);
 	/* Backup sector blocks to be erased */
 	erasesize = ROUNDUP(nvram_space, nvram_mtd->erasesize);
 	if (!(buf = MMALLOC(erasesize))) {
 		printk(KERN_WARNING "nvram_commit: out of memory\n");
+		mutex_unlock(&nvram_sem);
 		return -ENOMEM;
 	}
 
-	down(&nvram_sem);
 
 	if ((i = erasesize - nvram_space) > 0) {
 		offset = nvram_mtd->size - erasesize;
@@ -908,7 +909,7 @@ nvram_commit(void)
 	ret = mtd_read(nvram_mtd, offset, 4, &len, buf);
 
 done:
-	up(&nvram_sem);
+	mutex_unlock(&nvram_sem);
 	MMFREE(buf);
 	return ret;
 }
@@ -1165,7 +1166,7 @@ dev_nvram_init(void)
 	spin_lock_init(&nvram_lock);
 
 	/* Initialize commit semaphore */
-	sema_init(&nvram_sem, 1);
+	mutex_init(&nvram_sem);
 
 	/* Register char device */
 	if ((nvram_major = register_chrdev(229, "nvram", &dev_nvram_fops)) < 0) {
@@ -1215,7 +1216,7 @@ int get_embedded_block(struct mtd_info *mtd, char *buf, size_t erasesize,
         struct nvram_header *nvh;
         *offset = 0; /* from the mtd start */
         *emb_size = 4096; /* 1K byte */
-        printk("get_embedded_block:: mtd->size(%08x) erasesize(%08x) offset(%08x) emb_size(%08x)\n", mtd->size, erasesize, *offset, *emb_size);
+        printk("get_embedded_block:: mtd->size(%08llx) erasesize(%08x) offset(%08x) emb_size(%08x)\n", mtd->size, erasesize, *offset, *emb_size);
         mtd_read(mtd, *offset, erasesize, &len, buf);
         if(len != erasesize)
                 return -EIO;
@@ -1413,12 +1414,14 @@ static int cfe_dump(void)
 
 static int cfe_commit(void)
 {
-        DECLARE_WAITQUEUE(wait, current);
-        wait_queue_head_t wait_q;
-        struct erase_info erase;
-        int ret = 0;
-        size_t erasesize, len=0;
-        u_int32_t offset;
+	int ret = 0;
+	size_t erasesize, len=0;
+#if !defined(CONFIG_MTD_NFLASH) || defined(DIR868L) || defined(F9K1118)
+	DECLARE_WAITQUEUE(wait, current);
+	wait_queue_head_t wait_q;
+	struct erase_info erase;
+	u_int32_t offset;
+#endif
 
         if(cfe_mtd == NULL||cfe_buf == NULL)
         {
@@ -1430,7 +1433,7 @@ static int cfe_commit(void)
                 return -EINVAL;
         }
 
-	down(&nvram_sem);
+	mutex_lock(&nvram_sem);
 
         /* Backup sector blocks to be erased */
         erasesize = ROUNDUP(CFE_NVRAM_SPACE, cfe_mtd->erasesize);
@@ -1467,9 +1470,10 @@ static int cfe_commit(void)
            printk("cfe_commit: write error\n");
            ret = -EIO;
         }
-
+#if !defined(CONFIG_MTD_NFLASH) || defined(DIR868L) || defined(F9K1118)
 done:
-	up(&nvram_sem);
+#endif
+	mutex_unlock(&nvram_sem);
         if (cfe_mtd != NULL)
         {
                 put_mtd_device(cfe_mtd);
@@ -1497,3 +1501,4 @@ done:
 * -LR
 */
 late_initcall(dev_nvram_init);
+

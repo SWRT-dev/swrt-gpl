@@ -930,8 +930,10 @@ srab_rreg(robo_info_t *robo, uint8 page, uint8 reg, void *val, int len)
 	/* validate value length and buffer address */
 	ASSERT(len == 1 || len == 6 || len == 8 ||
 	       ((len == 2) && !((int)val & 1)) || ((len == 4) && !((int)val & 3)));
-	if(page == 0x2e && (reg == 2 || reg == 3))//robocfg req, skip
+#if defined(SWRT_PATCH)
+	if(page == 0x2e && (reg == 2 || reg == 3))//robocfg req, want to get phyid via mdio
 		return 0;
+#endif
 	srab_request_grant(robo);
 
 	/* We don't need this variable */
@@ -955,7 +957,7 @@ srab_rreg(robo_info_t *robo, uint8 page, uint8 reg, void *val, int len)
 
 	/* timed out */
 	if (!i) {
-		ET_ERROR(("srab_read: timeout, page=0x%x, reg=0x%x", page, reg));
+		ET_ERROR(("srab_read: timeout, page=0x%x, reg=0x%x\n", page, reg));
 		srab_interface_reset(robo);
 		ret = -1;
 		goto err;
@@ -1507,7 +1509,7 @@ bcm_robo_detach(robo_info_t *robo)
 void
 bcm_robo_config_port_led(robo_info_t *robo)
 {
-	uint16 reg_val;
+//	uint16 reg_val;
 
 	/* blink in auto mode, Bit 13:1G/ACT, Bit 12:10/100/ACT */
 //	reg_val = 0x3000;
@@ -2888,7 +2890,9 @@ bcm_robo_enable_switch(robo_info_t *robo)
 {
 	int i, max_port_ind, ret = 0;
 	uint8 val8;
+#if defined(SWRT_PATCH)
 	uint16 val16 = 0;
+#endif
  
 
 	/* Enable management interface access */
@@ -2977,14 +2981,16 @@ bcm_robo_enable_switch(robo_info_t *robo)
 		}
 #endif /* !CFE */
 	}
-#if defined(R7000P)
-	printk(KERN_EMERG "R7000P LED fix.\n");
-	val16 = 0x3000 ;
-	robo->ops->write_reg(robo, PAGE_CTRL, 0x10, &val16, sizeof(val16));
-	val8 = 0x78 ;
-	robo->ops->write_reg(robo, PAGE_CTRL, 0x12, &val8, sizeof(val8)); 
-	val8 = 0x01;
-	robo->ops->write_reg(robo, PAGE_CTRL, 0x14, &val8, sizeof(val8));
+#if defined(SWRT_PATCH)
+	if(nvram_match("model", "R7000P")){
+		printk(KERN_EMERG "R7000P LED fix.\n");
+		val16 = 0x3000 ;
+		robo->ops->write_reg(robo, PAGE_CTRL, 0x10, &val16, sizeof(val16));
+		val8 = 0x78 ;
+		robo->ops->write_reg(robo, PAGE_CTRL, 0x12, &val8, sizeof(val8)); 
+		val8 = 0x01;
+		robo->ops->write_reg(robo, PAGE_CTRL, 0x14, &val8, sizeof(val8));
+	}
 #endif
 	if (SRAB_ENAB(robo->sih) && ROBO_IS_BCM5301X(robo->devid)) {
 		int pdescsz = sizeof(pdesc97) / sizeof(pdesc_t);

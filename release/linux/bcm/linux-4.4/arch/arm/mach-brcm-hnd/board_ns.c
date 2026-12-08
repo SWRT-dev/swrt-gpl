@@ -1,7 +1,7 @@
 #include <linux/version.h>
 #include <linux/init.h>
 #include <linux/platform_device.h>
-
+#include <linux/kconfig.h>
 #include <asm/setup.h>
 #include <asm/mach-types.h>
 #include <asm/mach/arch.h>
@@ -79,8 +79,6 @@ EXPORT_SYMBOL(ddr_phys_offset2_va);
 unsigned int coherence_win_sz = SZ_256M;
 EXPORT_SYMBOL(coherence_win_sz);
 
-unsigned int ns_acp_win_size = SZ_256M;
-EXPORT_SYMBOL(ns_acp_win_size);
 
 /*
  * Coherence flag:
@@ -248,7 +246,12 @@ static void __init brcm_setup(void)
 			coherence_win_sz = SZ_256M;
 	} else if ((BCM4707_CHIP(CHIPID(sih->chip)) &&
 		(CHIPREV(sih->chiprev) == 4 || CHIPREV(sih->chiprev) == 6)) ||
-		(CHIPID(sih->chip) == BCM47094_CHIP_ID)) {
+		(CHIPID(sih->chip) == BCM47094_CHIP_ID)
+#if defined(SWRT_PATCH)//BCM4707_CHIP_ID + BCM43602_CHIP_ID
+		|| (CHIPID(sih->chip) == BCM4707_CHIP_ID && IS_ENABLED(CONFIG_DHDAP))
+#endif
+		)
+	{
 		/* For NS-Bx and NS47094. Chiprev 4 for NS-B0 and chiprev 6 for NS-B1 */
 		coherence_win_sz = SZ_1G;
 	} else if (BCM53573_CHIP(sih->chip)) {
@@ -256,24 +259,6 @@ static void __init brcm_setup(void)
 			coherence_win_sz = SZ_512M;
 		else
 			coherence_win_sz = SZ_256M;
-	}
-
-	if (OSL_ACP_WAR_ENAB() && BCM4707_CHIP(CHIPID(sih->chip))) {
-		if (sih->chippkg == BCM4708_PKG_ID)
-			ns_acp_win_size = SZ_128M;
-		else if (sih->chippkg == BCM4707_PKG_ID)
-			ns_acp_win_size = SZ_32M;
-		else
-			ns_acp_win_size = SZ_256M;
-	} else if ((BCM4707_CHIP(CHIPID(sih->chip)) &&
-		(CHIPREV(sih->chiprev) == 4 || CHIPREV(sih->chiprev) == 6)) ||
-		(CHIPID(sih->chip) == BCM47094_CHIP_ID)) {
-		/* For NS-Bx and NS47094. Chiprev 4 for NS-B0 and chiprev 6 for NS-B1 */
-		ns_acp_win_size = SZ_1G;
-	}
-	if(coherence_win_sz > CONFIG_DRAM_SIZE){
-		coherence_win_sz = CONFIG_DRAM_SIZE;
-		ns_acp_win_size = CONFIG_DRAM_SIZE;
 	}
 
 	printk(KERN_INFO "coherence_win_size = %X\n",coherence_win_sz);

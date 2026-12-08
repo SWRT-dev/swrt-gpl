@@ -1770,6 +1770,9 @@ static inline struct dst_entry *
 __sk_dst_get(struct sock *sk)
 {
 	return rcu_dereference_check(sk->sk_dst_cache,
+#if defined(SWRT_PATCH)
+					sock_owned_by_user(sk) ||
+#endif
 				     lockdep_sock_is_held(sk));
 }
 

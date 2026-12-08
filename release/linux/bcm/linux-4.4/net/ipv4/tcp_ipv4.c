@@ -1412,18 +1412,26 @@ int tcp_v4_do_rcv(struct sock *sk, struct sk_buff *skb)
 	struct sock *rsk;
 
 	if (sk->sk_state == TCP_ESTABLISHED) { /* Fast path */
+#if defined(SWRT_PATCH)
+		struct dst_entry *dst = sk->sk_rx_dst;
+#else
 		struct dst_entry *dst;
 
 		dst = rcu_dereference_protected(sk->sk_rx_dst,
 						lockdep_sock_is_held(sk));
-
+#endif
 		sock_rps_save_rxhash(sk, skb);
 		sk_mark_napi_id(sk, skb);
 		if (dst) {
 			if (inet_sk(sk)->rx_dst_ifindex != skb->skb_iif ||
 			    !dst->ops->check(dst, 0)) {
+#if defined(SWRT_PATCH)
+				dst_release(dst);
+				sk->sk_rx_dst = NULL;
+#else
 				RCU_INIT_POINTER(sk->sk_rx_dst, NULL);
 				dst_release(dst);
+#endif
 			}
 		}
 		tcp_rcv_established(sk, skb, tcp_hdr(skb), skb->len);

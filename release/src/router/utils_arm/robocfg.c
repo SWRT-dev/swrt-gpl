@@ -310,8 +310,8 @@ static int robo_vlan535x(robo_t *robo, u32 phyid)
 	    (phyid & 0xfff0ffff ) == 0x5e000362)
 		return 3;
 	/* 5325/5352/5354*/
-	return 1;
 #endif
+	return 1;
 }
 
 u8 port[9] = { 0, 1, 2, 3, 4, 8, 0, 0, 8};
@@ -393,7 +393,7 @@ main(int argc, char *argv[])
 	u16 mac[3];
 	int i = 0, j;
 	int robo535x = 0; /* 0 - 5365, 1 - 5325/5352/5354, 3 - 5356, 4 - 53115, 5 - 5301x */
-	u32 phyid;
+	u32 phyid = 0;
 	int novlan = 0;
 	
 	static robo_t robo;
@@ -437,7 +437,8 @@ main(int argc, char *argv[])
 			exit(1);
 		}
 	}
-
+#if 0
+	//we only use srab，not mdio
 	phyid = mdio_read(&robo, ROBO_PHY_ADDR, 0x2) | 
 		(mdio_read(&robo, ROBO_PHY_ADDR, 0x3) << 16);
 	if (phyid == 0 && robo.et != 1)
@@ -448,7 +449,7 @@ main(int argc, char *argv[])
 		fprintf(stderr, "No Robo switch in managed mode found\n");
 		exit(1);
 	}
-	
+#endif
 	robo535x = robo_vlan535x(&robo, phyid);
 	/* fprintf(stderr, "phyid %08x id %d\n", phyid, robo535x); */
 	
