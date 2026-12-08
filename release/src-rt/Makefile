@@ -3067,20 +3067,12 @@ define RouterOptions
 		echo "RTCONFIG_BCM_7114=y" >>$(1); \
 		sed -i "/RTCONFIG_BCMBSD/d" $(1); \
 		echo "RTCONFIG_BCMBSD=y" >>$(1); \
-		sed -i "/RTCONFIG_WLEXE/d" $(1); \
-		echo "RTCONFIG_WLEXE=y" >>$(1); \
 	fi;
 	if [ "$(GMAC3)" = "y" ]; then \
 		sed -i "/RTCONFIG_GMAC3/d" $(1); \
 		echo "RTCONFIG_GMAC3=y" >>$(1); \
 		sed -i "/RTCONFIG_BCMFA/d" $(1); \
 		echo "# RTCONFIG_BCMFA is not set" >>$(1); \
-	fi;
-	if [ "$(BCM9)" = "y" ]; then \
-		sed -i "/RTCONFIG_BCM9/d" $(1); \
-		echo "RTCONFIG_BCM9=y" >>$(1); \
-		sed -i "/RTCONFIG_WLEXE/d" $(1); \
-		echo "RTCONFIG_WLEXE=y" >>$(1); \
 	fi;
 	if [ "$(BCM7)" = "y" ]; then \
 		sed -i "/RTCONFIG_BCM7/d" $(1); \

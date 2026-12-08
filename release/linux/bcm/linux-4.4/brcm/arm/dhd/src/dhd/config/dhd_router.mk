@@ -65,7 +65,7 @@ DHDFLAGS		+= -DBCM_HOST_MEM_SCB -DDMA_HOST_BUFFER_LEN=0x80000
 
 #ifneq ($(CONFIG_LBR_AGGR),)
 #ifeq ($(BCM_7114),y)
-DHDFLAGS        += -DDHD_LBR_AGGR_BCM_ROUTER
+#DHDFLAGS        += -DDHD_LBR_AGGR_BCM_ROUTER
 #endif
 #endif
 ifeq ($(BCM_BUZZZ),1)
@@ -120,8 +120,8 @@ DHDFILES_SRC    += src/dhd/sys/dhd_linux_sched.c
 DHDFILES_SRC    += src/dhd/sys/dhd_linux_wq.c
 #ifneq ($(CONFIG_LBR_AGGR),)
 #ifeq ($(BCM_7114),y)
-DHDFILES_SRC    += src/dhd/sys/dhd_aggr.c
-DHDFILES_SRC    += src/dhd/sys/dhd_lbr_aggr_linux.c
+#DHDFILES_SRC    += src/dhd/sys/dhd_aggr.c
+#DHDFILES_SRC    += src/dhd/sys/dhd_lbr_aggr_linux.c
 #endif
 #endif
 DHDFILES_SRC    += src/dhd/sys/dhd_msgbuf.c

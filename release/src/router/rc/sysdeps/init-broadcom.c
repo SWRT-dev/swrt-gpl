@@ -3098,12 +3098,6 @@ void init_syspara(void)
 
 			break;
 		case MODEL_R7000P:
-			nvram_set("wl0_lbr_aggr_en_mask", "0");
-			nvram_set("wl1_lbr_aggr_en_mask", "0");
-			nvram_set("wl0_lbr_aggr_len", "16");
-			nvram_set("wl1_lbr_aggr_len", "16");
-			nvram_set("wl0_lbr_aggr_release_timeout", "10");
-			nvram_set("wl1_lbr_aggr_release_timeout", "10");
 			strcpy(macaddr, cfe_nvram_safe_get("et0macaddr"));
 			ether_atoe(macaddr, mac_binary);
 			nvram_set("lan_hwaddr", macaddr);
