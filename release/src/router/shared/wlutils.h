@@ -125,6 +125,7 @@ extern int dhd_iovar_setbuf(char *ifname, char *iovar, void *param, int paramlen
 		void *bufptr, int buflen);
 extern int dhd_iovar_set(char *ifname, char *iovar, void *param, int paramlen);
 extern int dhd_iovar_setint(char *ifname, char *iovar, int val);
+extern int dhd_bssiovar_setint(char *ifname, char *iovar, int bssidx, int val);
 #endif /* __CONFIG_DHDAP__ */
 
 /*

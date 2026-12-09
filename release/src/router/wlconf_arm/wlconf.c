@@ -1131,7 +1131,7 @@ wlconf_set_retry_limit(char *name, char *prefix)
  * Returns WME setting.
  */
 static int
-wlconf_ampdu_amsdu_set(char *name, char prefix[PREFIX_LEN], int nmode, int btc_mode)
+wlconf_ampdu_amsdu_set(char *name, char prefix[PREFIX_LEN], int nmode, int btc_mode, int ap)
 {
 	bool ampdu_valid_option = FALSE;
 	bool amsdu_valid_option = FALSE;
@@ -2210,15 +2210,15 @@ wlconf(char *name)
 			/* if dpsta w/ mbss, wlX and wlX.1 must use the same hwaddr
 			 * otherwise dpsta will fail to recevie EAPOL from upstream AP.
 			 */
-			if (i == DPSTA_PRIMARY_AP_IDX && dpsta && rev.chipnum == BCM4360_CHIP_ID) {
-				snprintf(tmp, sizeof(tmp), "wl%d.%d_hwaddr", unit,
-					DPSTA_PRIMARY_AP_IDX);
-				addr = nvram_safe_get(strcat_r(prefix, "hwaddr", tmp2));
-				printf("%s: overwrite dpsta wl%d.%d_hwaddr to %s\n",
-					__FUNCTION__, unit, DPSTA_PRIMARY_AP_IDX, addr);
-				nvram_set(tmp, addr);
-				continue;
-			}
+			//if (i == DPSTA_PRIMARY_AP_IDX && dpsta && rev.chipnum == BCM4360_CHIP_ID) {
+			//	snprintf(tmp, sizeof(tmp), "wl%d.%d_hwaddr", unit,
+			//		DPSTA_PRIMARY_AP_IDX);
+			//	addr = nvram_safe_get(strcat_r(prefix, "hwaddr", tmp2));
+			//	printf("%s: overwrite dpsta wl%d.%d_hwaddr to %s\n",
+			//		__FUNCTION__, unit, DPSTA_PRIMARY_AP_IDX, addr);
+			//	nvram_set(tmp, addr);
+			//	continue;
+			//}
 
 			snprintf(tmp, sizeof(tmp), "wl%d.%d_hwaddr", unit, i);
 			addr = nvram_safe_get(tmp);
@@ -2285,7 +2285,9 @@ wlconf(char *name)
 		sta = 1;
 		WL_IOVAR_SETINT(name, "mac_spoof", 1);
 	}
+#if defined(RTCONFIG_BCM_7114)
 	WL_IOVAR_SETINT(name, "wet_enab", wet);
+#endif
 
 	/* For STA configurations, configure association retry time.
 	 * Use specified time (capped), or mode-specific defaults.
@@ -2331,7 +2333,7 @@ wlconf(char *name)
 		}
 		WL_BSSIOVAR_SETINT(name, "dwds", bsscfg->idx, val);
 	}
-
+#if 0
 	for (i = 0; i < bclist->count; i++) {
 		bsscfg = &bclist->bsscfgs[i];
 
@@ -2360,7 +2362,7 @@ wlconf(char *name)
 			WL_BSSIOVAR_SETINT(name, "split_assoc_req", bsscfg->idx, val);
 		}
 	}
-
+#endif
 	/* Set The AP MAX Associations Limit */
 	if (ap || apsta) {
 #ifdef __CONFIG_DHDAP__
@@ -3094,7 +3096,7 @@ wlconf(char *name)
 	btc_mode = atoi(nvram_safe_get(strcat_r(prefix, "btc_mode", tmp)));
 
 	/* Set the AMPDU and AMSDU options based on the N-mode */
-	wme_global = wlconf_ampdu_amsdu_set(name, prefix, nmode, btc_mode);
+	wme_global = wlconf_ampdu_amsdu_set(name, prefix, nmode, btc_mode, ap);
 
 	/* Now that wme_global is known, check per-BSS disable settings */
 	for (i = 0; i < bclist->count; i++) {
@@ -3278,7 +3280,7 @@ wlconf(char *name)
 	/* Set beacon period */
 	val = atoi(nvram_safe_get(strcat_r(prefix, "bcn", tmp)));
 	WL_IOCTL(name, WLC_SET_BCNPRD, &val, sizeof(val));
-
+#ifdef __CONFIG_DHDAP__
 	/* Set SW probe response */
 	val = atoi(nvram_safe_get(strcat_r(prefix, "probresp_sw", tmp)));
 	WL_IOVAR_SETINT(name, "probresp_sw", val);
@@ -3307,7 +3309,7 @@ wlconf(char *name)
 	else {
 		WL_IOVAR_SETINT(name, "obss_dyn_bw", 0);
 	}
-
+#endif
 	/* Set beacon rotation */
 	str = nvram_get(strcat_r(prefix, "bcn_rotate", tmp));
 	if (!str) {

@@ -399,7 +399,11 @@ wl_wlif_is_wet_ap(char *ifname)
 
 #ifdef __CONFIG_DHDAP__
 	if (!dhd_probe(ifname)) {
+#if defined(RTCONFIG_HND_ROUTER) || defined(RTCONFIG_BCM_7114)
 		wl_iovar_getint(ifname, "wet_enab", &wet);
+#else
+		wl_iovar_getint(ifname, "wet", &wet);
+#endif
 	} else
 #endif /* __CONFIG_DHDAP__ */
 	{
