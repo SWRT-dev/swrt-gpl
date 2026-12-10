@@ -1566,7 +1566,7 @@ void handle_detail_client_list(CLIENT_DETAIL_INFO_TABLE *tab)
 		}
 #endif
 		nmp_wl_offline_check(tab, 0);
-		NMP_DEBUG("%s, detail_info_num = %d, wireless: %d\n",, __func__ i, tab->wireless[i]);
+		NMP_DEBUG("%s, detail_info_num = %d, wireless: %d\n", __func__ i, tab->wireless[i]);
 		if(tab->type[i] == 9 && strstr(tab->vendor_name[i], "ASUS"))
 			tab->os_type[i] = 28;
 		check_brctl_mac_online(tab);
