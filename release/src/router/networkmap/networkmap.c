@@ -89,9 +89,9 @@ time_t sig_refresh_start_ts = 0;
 int sig_refresh_interval = 0;
 int check_clients_interval = 0;
 int clients_start_ts = 0;
-ac_state *g_conv_state = NULL, *g_vendor_state= NULL;
+match_rule *g_conv_rule = NULL, *g_vendor_rule= NULL;
 #ifdef RTCONFIG_BWDPI
-ac_state *g_bwdpi_state = NULL;
+match_rule *g_bwdpi_rule = NULL;
 #endif
 #ifdef RTCONFIG_MULTILAN_CFG
 int mtlan_map = 0;
@@ -109,7 +109,6 @@ extern int check_oui(const char *mac_buf, CLIENT_DETAIL_INFO_TABLE *tab, unsigne
 extern int QueryVendorOuiInfo(CLIENT_DETAIL_INFO_TABLE *tab, int x);
 time_t refresh_arp_scan();
 extern int json_checker(const char *json_str);
-extern int free_ac_state(ac_state *state);
 
 convType nmp_vendor_type[] = {
 	{0, "ADOBE", BASE_TYPE_DEFAULT},
@@ -550,11 +549,6 @@ static void vendorClassCheck(CLIENT_DETAIL_INFO_TABLE *p_client_tab)
 	}
 }
 
-void write_vendorclass(const char *mac, CLIENT_DETAIL_INFO_TABLE *tab, struct json_object *a3)
-{
-	NMP_DEBUG("write_vendorclass, mac : %s\n", mac);
-}
-
 int check_vendorclass(const char *mac, CLIENT_DETAIL_INFO_TABLE *tab, int x, char *file)
 {
 	char typeID = 0, base = 0;
@@ -564,31 +558,33 @@ int check_vendorclass(const char *mac, CLIENT_DETAIL_INFO_TABLE *tab, int x, cha
 	NMP_DEBUG("check_vendorclass: %s\n", mac);
 	root = json_object_from_file(file);
 	if(!root)
-		return -1;
+		return 1;
 	json_object_object_get_ex(root, mac, &o_macaddr);
 	if(!o_macaddr){
 		json_object_put(root);
-		return -1;
+		return 1;
 	}
 	json_object_object_get_ex(o_macaddr, "vendorclass", &o_vendorclass);
 	if(!o_vendorclass){
 		json_object_put(root);
-		return -1;
+		return 1;
 	}
 	strlcpy(tab->vendorClass[x], json_object_get_string(o_vendorclass), sizeof(tab->vendorClass[0]));
 	NMP_DEBUG("%s(): Get vendorClass = %s (len=%d), os_type = %d, type = %d\n", __func__, tab->vendorClass[x],
 		strlen(tab->vendorClass[x]), tab->os_type[x], tab->type[x]);
-	typeID = full_search(g_vendor_state, tab->vendorClass[x], &base);
+	if(tab->vendorClass[x][0])
+		typeID = full_search(g_vendor_rule, tab->vendorClass[x], &base);
 	if(tab->vendorClass[x][0] && typeID != 0){
 		strlcpy(tab->vendor_name[x], tab->vendorClass[x], sizeof(tab->vendor_name[0]));
-		strlcpy(tab->device_name[x], tab->vendorClass[x], sizeof(tab->device_name[0]));
+		if(!tab->device_name[x][0])
+			strlcpy(tab->device_name[x], tab->vendorClass[x], sizeof(tab->device_name[0]));
 		type_filter(tab, x, typeID, base, 0);
 		NMP_DEBUG("%s >> mac[%s] >> vendor_class data >> Find vendorType >> device name = %s, vendor_name = %s, index = %d, typeID = %d,  os_type = %d \n", __func__, mac, tab->device_name[x], tab->vendor_name[x], x, typeID, base);
 		json_object_put(root);
 		return 0;
 	}
 	json_object_put(root);
-	return -1;
+	return 1;
 }
 
 void write_to_DB(CLIENT_DETAIL_INFO_TABLE *p_client_tab, struct json_object *ncl_json)
@@ -939,7 +935,7 @@ static int QueryBwdpiInfo(P_CLIENT_DETAIL_INFO_TABLE p_client_detail_info_tab, i
 	bwdpi_type = p_client_detail_info_tab->bwdpi_type[x];
 	bwdpi_device = p_client_detail_info_tab->bwdpi_device[x];
 	if(*bwdpi_device != 0){
-		id = prefix_search(g_bwdpi_state, bwdpi_device, baseID);
+		id = full_search(g_bwdpi_rule, bwdpi_device, baseID);
 		if(id != 0){
 			type_filter(p_client_detail_info_tab, x, id, baseID[0], 1);
 			NMP_DEBUG("*** BWDPI_DEVICE Find device type %d\n", id);
@@ -951,14 +947,14 @@ static int QueryBwdpiInfo(P_CLIENT_DETAIL_INFO_TABLE p_client_detail_info_tab, i
 	}
 	type = p_client_detail_info_tab->type[x];
 	if((type == 0 || (((type - 9) >= 26 || ((0x2004801 >> (type - 9)) & 1) == 0) && isBaseType(type))) && *bwdpi_device){
-		id = full_search(g_bwdpi_state, bwdpi_device, baseID);
+		id = full_search(g_bwdpi_rule, bwdpi_device, baseID);
 		if(id){
 			type_filter(p_client_detail_info_tab, x, id, baseID[0], 1);
 			NMP_DEBUG("*** BWDPI_DEVICE Find device type %d\n", id);
 		}
 	}
 	if(type && (isBaseType(type) || *bwdpi_type)){
-		id = prefix_search(g_bwdpi_state, bwdpi_type, baseID);
+		id = full_search(g_bwdpi_rule, bwdpi_type, baseID);
 		if(id){
 			type_filter(p_client_detail_info_tab, x, id, baseID[0], 0);
 			NMP_DEBUG("*** BWDPI_TYPE Find device type %d\n", id);
@@ -967,7 +963,7 @@ static int QueryBwdpiInfo(P_CLIENT_DETAIL_INFO_TABLE p_client_detail_info_tab, i
 	if((type == 0 || isBaseType(type)) && *bwdpi_host){
 		nv = nvp = strdup(bwdpi_host);
 		toLowerCase(nv);
-		id = full_search(g_bwdpi_state, nv, baseID);
+		id = full_search(g_bwdpi_rule, nv, baseID);
 		if(id){
 			type_filter(p_client_detail_info_tab, x, id, baseID[0], 0);
 			NMP_DEBUG("*** BWDPI_HOST Find device type %d\n", id);
@@ -1015,16 +1011,25 @@ void type_filter(P_CLIENT_DETAIL_INFO_TABLE p_client_detail_info_tab, int x, uns
 	char *devname;
 	P_CLIENT_DETAIL_INFO_TABLE tmp;
 	tmp = p_client_detail_info_tab;
-	if(type == 34 && (base == 2 || base == 0))
-		tmp->type[x] = type;
-    else if(type < 29 && (base == 1 || base == 4 || base == 0))
-		tmp->type[x] = type;
-	else if(base == 0)
-		tmp->type[x] = type;
-	else if(tmp->os_type[x] != base){
+
+	if(type == 34){
+		if(base == BASE_TYPE_ASUS){
+			tmp->type[x] = type;
+		}else if(base != BASE_TYPE_DEFAULT){
+			if(base != tmp->os_type[x])
+				tmp->os_type[x] = base;
+			tmp->type[x] = type;
+		}
+	}else if(type <= 29){
+		if(base != BASE_TYPE_ANDROID && base != BASE_TYPE_ASUS && base != BASE_TYPE_DEFAULT){
+			tmp->type[x] = type;
+			tmp->os_type[x] = base;
+		}
+	}else if(base != BASE_TYPE_DEFAULT){
 		tmp->type[x] = type;
 		tmp->os_type[x] = base;
 	}
+
 	NMP_DEBUG("%s: define type %d, os_type = %d \n", __func__, tmp->type[x], tmp->os_type[x]);
 #if 0
 	if(isDev){
@@ -1254,9 +1259,9 @@ void handle_client_list_from_arp(CLIENT_DETAIL_INFO_TABLE *tab, const char *subn
 							lock = file_lock("networkmap");
 							tab->device_flag[i] |= (1<<FLAG_EXIST);
 							file_unlock(lock);
-							NMP_DEBUG("handle_client_list_from_arp , get same ip && mac, set device_flag = FLAG_EXIST");
+							NMP_DEBUG("%s , get same ip && mac, set device_flag = FLAG_EXIST\n", __func__);
 						}else{
-							NMP_DEBUG("handle_client_list_from_arp , IP assigned to another device. Refill client list.");
+							NMP_DEBUG("%s , IP assigned to another device. Refill client list.\n", __func__);
 							NMP_DEBUG("*CMP %d.%d.%d.%d-%02X:%02X:%02X:%02X:%02X:%02X\n", tab->ip_addr[i][0], tab->ip_addr[i][1],
 								tab->ip_addr[i][2], tab->ip_addr[i][3], tab->mac_addr[i][0], tab->mac_addr[i][1],
 								tab->mac_addr[i][2], tab->mac_addr[i][3], tab->mac_addr[i][4], tab->mac_addr[i][5]);
@@ -1275,7 +1280,7 @@ void handle_client_list_from_arp(CLIENT_DETAIL_INFO_TABLE *tab, const char *subn
 					}else if(!memcmp(tab->mac_addr[i], mac_binary, sizeof(tab->mac_addr[0]))){
 						if(FindDevice(ip_binary, mac_binary, 0) == 0){//it's an error, not same ip.
 							if((tab->device_flag[i] & (1<<FLAG_EXIST)) == 0){
-								NMP_DEBUG("duplicate entry upon static IP: replace IP when original arp entry not exist");
+								NMP_DEBUG("duplicate entry upon static IP: replace IP when original arp entry not exist\n");
 								lock = file_lock("networkmap");
 								tab->ip_addr[i][0] = ip_binary[0];
 								tab->ip_addr[i][1] = ip_binary[1];
@@ -1350,7 +1355,7 @@ void handle_client_list_from_arp(CLIENT_DETAIL_INFO_TABLE *tab, const char *subn
 					NMP_DEBUG("handle_client_list_from_arp_table, sdn_idx = %d, sdn_type = %s\n", tab->sdn_idx[ip_mac_num], tab->sdn_type[ip_mac_num]);
 				}
 #endif
-				NMP_DEBUG("handle_client_list_from_arp_table, Fill: %d, ip : %d, -> %d.%d.%d.%d-%02X:%02X:%02X:%02X:%02X:%02X, wireless = %d, is_wireless = %d, conn_ts = %d\n", ip_mac_num + 1, tab->ip_mac_num, tab->ip_addr[ip_mac_num][0], 
+				NMP_DEBUG("%s, Fill: %d, ip : %d, -> %d.%d.%d.%d-%02X:%02X:%02X:%02X:%02X:%02X, wireless = %d, is_wireless = %d, conn_ts = %d\n", __func__, ip_mac_num + 1, tab->ip_mac_num, tab->ip_addr[ip_mac_num][0], 
 					tab->ip_addr[ip_mac_num][1], tab->ip_addr[ip_mac_num][2], tab->ip_addr[ip_mac_num][3], 
 					tab->mac_addr[ip_mac_num][0], tab->mac_addr[ip_mac_num][1], tab->mac_addr[ip_mac_num][2], 
 					tab->mac_addr[ip_mac_num][3], tab->mac_addr[ip_mac_num][4], tab->mac_addr[ip_mac_num][5],
@@ -1422,7 +1427,7 @@ void handle_client_list(CLIENT_DETAIL_INFO_TABLE *p_client_tab, ARP_HEADER *arp_
 						p_client_tab->online[i] = 1;
 						file_unlock(lock);
 					}else{
-						NMP_DEBUG("handle_client_list : IP assigned to another device. Refill client list.");
+						NMP_DEBUG("%s : IP assigned to another device. Refill client list.", __func__);
 						NMP_DEBUG("*CMP %d.%d.%d.%d-%02X:%02X:%02X:%02X:%02X:%02X\n", p_client_tab->ip_addr[i][0], p_client_tab->ip_addr[i][1],
 							p_client_tab->ip_addr[i][2], p_client_tab->ip_addr[i][3], p_client_tab->mac_addr[i][0], p_client_tab->mac_addr[i][1],
 							p_client_tab->mac_addr[i][2], p_client_tab->mac_addr[i][3], p_client_tab->mac_addr[i][4], p_client_tab->mac_addr[i][5]);
@@ -1500,7 +1505,7 @@ void handle_client_list(CLIENT_DETAIL_INFO_TABLE *p_client_tab, ARP_HEADER *arp_
 				check_wrie_client_sdn_idx(p_client_tab, ip_mac_num);
 				if(!p_client_tab->sdn_idx[ip_mac_num])
 					strlcpy(p_client_tab->sdn_type[ip_mac_num], "DEFAULT", sizeof(p_client_tab->sdn_type[0]));
-				NMP_DEBUG("handle_client_list, sdn_idx = %d, sdn_type = %s\n", p_client_tab->sdn_idx[ip_mac_num], p_client_tab->sdn_type[ip_mac_num]);
+				NMP_DEBUG("%s, sdn_idx = %d, sdn_type = %s\n", __func__, p_client_tab->sdn_idx[ip_mac_num], p_client_tab->sdn_type[ip_mac_num]);
 			}
 #endif
 			NMP_DEBUG("Fill: %d -> %d.%d.%d.%d-%02X:%02X:%02X:%02X:%02X:%02X, wireless = %d, is_wireless = %d, conn_ts = %d\n", ip_mac_num, p_client_tab->ip_addr[ip_mac_num][0], 
@@ -1517,49 +1522,53 @@ void handle_client_list(CLIENT_DETAIL_INFO_TABLE *p_client_tab, ARP_HEADER *arp_
 
 void handle_detail_client_list(CLIENT_DETAIL_INFO_TABLE *tab)
 {
-	int i, hlock;
+	int i, j, hlock;
 	static int count = 0;
+
 	if(tab->detail_info_num < tab->ip_mac_num){
-		NMP_DEBUG("handle_detail_client_list Scan ! detail_info_num = %d, ip_mac_num = %d\n", tab->detail_info_num, tab->ip_mac_num);
+		NMP_DEBUG("%s Scan ! detail_info_num = %d, ip_mac_num = %d\n", __func__, tab->detail_info_num, tab->ip_mac_num);
+	for(i = 0; i < tab->ip_mac_num; i++){
+		if(i < tab->detail_info_num)
+			continue;
 		hlock = file_lock("networkmap");
-		check_asus_discovery(tab, tab->detail_info_num);
-		if((tab->device_flag[tab->detail_info_num] & (1<<FLAG_ASUS)) == 0){
-			QueryVendorOuiInfo(tab, tab->detail_info_num);
-			NMP_DEBUG("%s(): device_name = %s, vendor_name = %s, vendorClass :  %s, os_type = %d, type = %d \n", __func__, tab->device_name[tab->detail_info_num], tab->vendor_name[tab->detail_info_num], tab->vendorClass[tab->detail_info_num], tab->os_type[tab->detail_info_num], tab->type[tab->detail_info_num]);
+		check_asus_discovery(tab, i);
+		if((tab->device_flag[i] & (1<<FLAG_ASUS)) == 0){
+			QueryVendorOuiInfo(tab, i);
+			NMP_DEBUG("%s(): device_name = %s, vendor_name = %s, vendorClass :  %s, os_type = %d, type = %d \n", __func__, tab->device_name[i], tab->vendor_name[i], tab->vendorClass[i], tab->os_type[i], tab->type[i]);
 #if defined(RTCONFIG_BWDPI)
 			if(sw_mode == 1 && check_bwdpi_nvram_setting()){
 				NMP_DEBUG("BWDPI ON!\n");
-				QueryBwdpiInfo(tab, tab->detail_info_num);
+				QueryBwdpiInfo(tab, i);
 			}
 #endif
-			FindHostname(tab, tab->detail_info_num);
-			if(!tab->ipMethod[tab->detail_info_num][0]){
+			FindHostname(tab, i);
+			if(!tab->ipMethod[i][0]){
 				NMP_DEBUG("Static client found!\n");
-				strlcpy(tab->ipMethod[tab->detail_info_num], "Static", sizeof(tab->ipMethod[0]));
+				strlcpy(tab->ipMethod[i], "Static", sizeof(tab->ipMethod[0]));
 			}
 		}
-		if(tab->device_name[tab->detail_info_num][0]){
-			for(i = 0; i < 32; i++){
-				if((tab->device_name[tab->detail_info_num][i] - ' ') > 95)
-					tab->device_name[tab->detail_info_num][i] = ' ';
+		if(tab->device_name[i][0]){
+			for(j = 0; j < 32; j++){
+				if((tab->device_name[i][j] - ' ') > 95)
+					tab->device_name[i][j] = ' ';
 			}
 		}
-		check_wrieless_info(tab, tab->detail_info_num, 1, NULL);
-		check_asus_device(tab, tab->detail_info_num);
+		check_wrieless_info(tab, i, 1, NULL);
+		check_asus_device(tab, i);
 		if((sw_mode == 3 || sw_mode == 1) && !nvram_get_int("re_mode"))
-			rc_diag_stainfo(tab, tab->detail_info_num);
+			rc_diag_stainfo(tab, i);
 #ifdef RTCONFIG_MULTILAN_CFG
 		if(!nvram_get_int("re_mode")){
-			check_wrie_client_sdn_idx(tab, tab->detail_info_num);
-			if(!tab->sdn_idx[tab->detail_info_num])
-				strlcpy(tab->sdn_type[tab->detail_info_num], "DEFAULT", sizeof(tab->sdn_type[0]));
-			NMP_DEBUG("handle_detail_client_list, sdn_idx = %d, sdn_type = %s\n", tab->sdn_idx[tab->detail_info_num], tab->sdn_type[tab->detail_info_num]);
+			check_wrie_client_sdn_idx(tab, i);
+			if(!tab->sdn_idx[i])
+				strlcpy(tab->sdn_type[i], "DEFAULT", sizeof(tab->sdn_type[0]));
+			NMP_DEBUG("%s, sdn_idx = %d, sdn_type = %s\n", __func__, tab->sdn_idx[i], tab->sdn_type[i]);
 		}
 #endif
 		nmp_wl_offline_check(tab, 0);
-		NMP_DEBUG("handle_detail_client_list, detail_info_num = %d, wireless: %d\n", tab->detail_info_num, tab->wireless[tab->detail_info_num]);
-		if(tab->type[tab->detail_info_num] == 9 && strstr(tab->vendor_name[tab->detail_info_num], "ASUS"))
-			tab->os_type[tab->detail_info_num] = 28;
+		NMP_DEBUG("%s, detail_info_num = %d, wireless: %d\n",, __func__ i, tab->wireless[i]);
+		if(tab->type[i] == 9 && strstr(tab->vendor_name[i], "ASUS"))
+			tab->os_type[i] = 28;
 		check_brctl_mac_online(tab);
 		file_unlock(hlock);
 #ifdef NMP_DB
@@ -1568,6 +1577,7 @@ void handle_detail_client_list(CLIENT_DETAIL_INFO_TABLE *tab)
 #endif
 		tab->detail_info_num++;
 		NMP_DEBUG("Finish Deep Scan no.%d!\n", tab->detail_info_num);
+	}
 	}
 #ifdef NMP_DB
 	else{
@@ -1699,6 +1709,13 @@ int arp_loop(CLIENT_DETAIL_INFO_TABLE *p_client_tab, struct sockaddr_in router_a
 	return 0;
 }
 
+int isBaseType(int type)
+{
+	if(type == TYPE_LINUX_DEVICE || type == TYPE_WINDOWS || type == TYPE_ANDROID)
+		return 1;
+	return 0;
+}
+
 /******************************************/
 int main(int argc, char *argv[])
 {
@@ -1826,18 +1843,18 @@ int main(int argc, char *argv[])
 		NMP_DEBUG("open OUI database ERR:\n");
 	NMP_DEBUG(" OUI enable %d!\n", update_oui);
 	if(check_if_file_exist(merge_conv_type_path[0]))
-		g_conv_state = construct_ac_file(&nmp_conv_type[0], merge_conv_type_path[0]);
+		g_conv_rule = match_rule_load_file(&nmp_conv_type[0], merge_conv_type_path[0]);
 	else
-		g_conv_state = construct_ac_file(&nmp_conv_type[0], "/usr/networkmap/nmp_conv_type.js");
+		g_conv_rule = match_rule_load_file(&nmp_conv_type[0], NMP_CONV_TYPE_FILE);
 	if(check_if_file_exist(merge_vendor_type_path[0]))
-		g_vendor_state = construct_ac_file(&nmp_vendor_type[0], merge_vendor_type_path[0]);
+		g_vendor_rule = match_rule_load_file(&nmp_vendor_type[0], merge_vendor_type_path[0]);
 	else
-		g_vendor_state = construct_ac_file(&nmp_vendor_type[0], "/usr/networkmap/nmp_vendor_type.js");
+		g_vendor_rule = match_rule_load_file(&nmp_vendor_type[0], NMP_VENDOR_TYPE_FILE);
 #ifdef RTCONFIG_BWDPI
 	if(check_if_file_exist(merge_bwdpi_type_path[0]))
-		g_bwdpi_state = construct_ac_file(&nmp_bwdpi_type[0], merge_bwdpi_type_path[0]);
+		g_bwdpi_rule = match_rule_load_file(&nmp_bwdpi_type[0], merge_bwdpi_type_path[0]);
 	else
-		g_bwdpi_state = construct_ac_file(&nmp_bwdpi_type[0], "/usr/networkmap/nmp_bwdpi_type.js");
+		g_bwdpi_rule = match_rule_load_file(&nmp_bwdpi_type[0], NMP_BWDPI_TYPE_FILE);
 #endif
 	clients_start_ts = time(NULL) - 15;
 	networkmap_fullscan = 0;
@@ -1930,10 +1947,10 @@ int main(int argc, char *argv[])
 	file_unlock(networkmap_lock);
 	json_object_put(nmp_cl_json);
 	unlink(NMP_VC_JSON_FILE);
-	free_ac_state(g_vendor_state);
-	free_ac_state(g_conv_state);
+	free_match_rule(g_vendor_rule);
+	free_match_rule(g_conv_rule);
 #ifdef RTCONFIG_BWDPI
-	free_ac_state(g_bwdpi_state);
+	free_match_rule(g_bwdpi_rule);
 #endif
 	shmdt(G_CLIENT_TAB);
 	if(update_oui)

@@ -27430,6 +27430,7 @@ struct mime_handler mime_handlers[] =
 	{ "SDN/Captive_Portal/MessageBoard_template.json", "application/json", cache_long_object, do_html_post_and_get, do_ej, do_auth },
 	{ "ajax/freewifi_tos.json", "application/json", cache_long_object, do_html_post_and_get, do_ej, do_auth },
 #endif
+	{ "manifest.json", "application/json", no_cache, do_html_post_and_get, do_file, do_auth },
 	{ "ajax/DNS_List.json", "application/json", cache_long_object, do_html_post_and_get, do_ej, do_auth },
 	{ "**.json", "application/json", no_cache_IE7, do_html_post_and_get, do_ej, do_auth },
 	{ "**.cab", "text/txt", NULL, NULL, do_file, do_auth },
@@ -27785,6 +27786,7 @@ struct except_mime_handler except_mime_handlers[] = {
 	{ "athX_state.cgi", MIME_EXCEPTION_NOAUTH_FIRST},
 #endif
 	{ "login.cgi", MIME_EXCEPTION_NOPASS},
+	{ "manifest.json", MIME_EXCEPTION_NOAUTH_ALL},
 #if defined(RTCONFIG_IFTTT) || defined(RTCONFIG_ALEXA) || defined(RTCONFIG_GOOGLE_ASST)
 	{ "get_IFTTTtoken.cgi", MIME_EXCEPTION_NOPASS},
 #endif

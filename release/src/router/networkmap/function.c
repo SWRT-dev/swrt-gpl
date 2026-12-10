@@ -15,8 +15,8 @@
  * MA 02111-1307 USA
  *
  * Copyright 2019, ASUSTeK Inc.
- * Copyright 2023-2024, SWRTdev.
- * Copyright 2023-2024, paldier <paldier@hotmail.com>.
+ * Copyright 2023-2026, SWRTdev.
+ * Copyright 2023-2026, paldier <paldier@hotmail.com>.
  * All Rights Reserved.
  *
  */
@@ -50,7 +50,7 @@
 #include <libnt.h>
 #endif
 
-extern ac_state *g_conv_state;
+extern match_rule *g_conv_rule;
 
 #ifdef RTCONFIG_NOTIFICATION_CENTER
 extern int TRIGGER_FLAG;
@@ -156,14 +156,15 @@ int FindHostname(P_CLIENT_DETAIL_INFO_TABLE p_client_detail_info_tab, int i)
 				    !strchr(name, '*') &&	// Ensure it's not a clientid in
 				    !strchr(name, ':')){	// case device didn't have a hostname
 						strlcpy(tab->device_name[i], name, sizeof(tab->device_name[0]));
-						strlcpy(tab->vendor_name[i], name, sizeof(tab->vendor_name[0]));
+						if(tab->vendor_name[i][0] == 0)
+							strlcpy(tab->vendor_name[i], name, sizeof(tab->vendor_name[0]));
 						unsigned char type = tab->type[i];
 						if(type == 0 || type == 22 || type == 30 || type == 31){
 							unsigned char type2;
 							unsigned char *device_name = strdup(tab->device_name[i]);
 							unsigned char *tmp = device_name;
 							toLowerCase(device_name);
-							type2 = full_search(g_conv_state, device_name, &base);
+							type2 = full_search(g_conv_rule, device_name, &base);
 							if(type2){
 								type_filter(tab, i, type2, base, 0);
 								NMP_DEBUG("DHCP: Find type :%d, os_type = %d \n", type2, base);

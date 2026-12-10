@@ -14,7 +14,7 @@
 	if(f_exists(SM_DEBUG_FILE)) { \
 		cprintf(fmt, ## args); \
 	}
-
+#if 0
 typedef struct _convType convType;
 struct _convType {
         unsigned char   type;
@@ -43,17 +43,23 @@ struct _match_rule {
 	struct _match_rule	*next;
 	unsigned char		baseID;
 };
+#else
+typedef struct _convType convType;
+struct _convType {
+	unsigned char   type;
+	char            *keyword;
+	unsigned char	os_type;
+};
+typedef struct _match_rule match_rule;
+struct _match_rule {
+	convType rule;
+	struct _match_rule *next;
+};
+#endif
+match_rule *match_rule_load_file(convType *type, const char *parse_filename);
+extern int free_match_rule(match_rule *rule);
 
-ac_state *construct_ac_file(convType *type, const char * parse_filename);
-
-ac_state *construct_ac_trie(convType *type);
-ac_state *find_next_state(ac_state *state, unsigned char transChar);
-ac_state *create_ac_state();
-void add_new_next_state(ac_state *curState, unsigned char pChar, ac_state *nextState);
-void add_match_rule_to_state(ac_state *state, unsigned char type, unsigned char base);
-unsigned char prefix_search(ac_state *sm, const char *text, unsigned char *baseID);
-unsigned char full_search(ac_state *sm, const char *text, unsigned char *baseID);
-
-unsigned int prefix_search_index(ac_state *sm, const char *text, unsigned char *baseID, unsigned char *typeID);
+unsigned char full_search(match_rule *sm, const char *text, unsigned char *os_type);
+unsigned int prefix_search_index(match_rule *sm, const char *text, unsigned char *os_type, unsigned char *type);
 
 #endif

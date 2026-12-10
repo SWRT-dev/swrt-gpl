@@ -15,8 +15,8 @@
  * MA 02111-1307 USA
  *
  * Copyright 2024, ASUSTeK Inc.
- * Copyright 2024, SWRTdev.
- * Copyright 2024, paldier <paldier@hotmail.com>.
+ * Copyright 2024-2026, SWRTdev.
+ * Copyright 2024-2026, paldier <paldier@hotmail.com>.
  * All Rights Reserved.
  *
  */
@@ -28,6 +28,7 @@
 #include <signal.h>
 #include <time.h>
 #include <sys/time.h>
+#include <arpa/inet.h>
 #include <json.h>
 #include <libasc.h>
 #include "networkmap.h"
@@ -413,7 +414,7 @@ extern int update_oui;
 extern int client_updated;
 extern unsigned char my_ipaddr[4];
 extern struct json_object *G_OUI_JSON;
-extern ac_state *g_vendor_state;
+extern match_rule *g_vendor_rule;
 extern CLIENT_DETAIL_INFO_TABLE *G_CLIENT_TAB;
 #ifdef RTCONFIG_MULTILAN_CFG
 extern unsigned char mtlan_ip[4];
@@ -426,41 +427,41 @@ extern int nmp_wl_offline_check(CLIENT_DETAIL_INFO_TABLE *p_client_tab, int offl
 
 int check_oui(const char *mac_buf, CLIENT_DETAIL_INFO_TABLE *tab, unsigned int x)
 {
-	int index;
-	char oui[8], type = 0, base = 0, *oui_pt;
+	int idx;
+	char oui[8], type = 0, os_type = 0, *oui_pt;
 	struct json_object *o_oui;
+
 	NMP_DEBUG("%s >> mac_buf = %s \n", __func__, mac_buf);
-	if(tab->type[x] == 24)//fixme
+	if(!tab->mac_addr[x][0])
 		return -1;
 	snprintf(oui, sizeof(oui), "%02X%02X%02X", tab->mac_addr[x][0], tab->mac_addr[x][1], tab->mac_addr[x][2]);
 	json_object_object_get_ex(G_OUI_JSON, oui, &o_oui);
 	oui_pt = (char *)json_object_get_string(o_oui);
 	if(!oui_pt){
-		NMP_DEBUG("*** mac[ %s ] Not Find OUI data >> [%s] , typeID = %d , os_type = %d\n", mac_buf, "", type, base);
+		NMP_DEBUG("*** mac[ %s ] Not Find OUI data >> [%s] , typeID = %d , os_type = %d\n", mac_buf, "", type, os_type);
 		return -1;
 	}
-	NMP_DEBUG("*** mac[ %s ] Find OUI data >> [%s] , typeID = %d , os_type = %d\n", mac_buf, oui_pt, type, base);
+	NMP_DEBUG("*** mac[ %s ] Find OUI data >> [%s] , typeID = %d , os_type = %d\n", mac_buf, oui_pt, type, os_type);
 	strlcpy(tab->vendorClass[x], oui_pt, sizeof(tab->vendorClass[0]));
 	NMP_DEBUG("%s >> OUI data >> vendor db keyword search >> prefix_search_index [%s] \n", __func__, oui_pt);
-	index = prefix_search_index(g_vendor_state, oui_pt, &base, &type);
-	if(index){
+	idx = prefix_search_index(g_vendor_rule, oui_pt, &os_type, &type);
+	if(idx){
 		strlcpy(tab->vendor_name[x], oui_pt, sizeof(tab->vendor_name[0]));
-		strlcpy(tab->device_name[x], oui_pt, index);
-		strlcpy(tab->vendorClass[x], oui_pt, index);
-		type_filter(G_CLIENT_TAB, x, type, base, 0);
-		NMP_DEBUG("%s >> mac[%s] >> OUI data >> Find vendorType >> device name = %s, vendor_name = %s, index = %d, typeID = %d,  os_type = %d \n", __func__, mac_buf, tab->device_name[x], tab->vendor_name[x], index, type, base);
+		strlcpy(tab->device_name[x], oui_pt, idx);
+		strlcpy(tab->vendorClass[x], oui_pt, idx);
+		type_filter(G_CLIENT_TAB, x, type, os_type, 0);
+		NMP_DEBUG("%s >> mac[%s] >> OUI data >> Find vendorType >> device name = %s, vendor_name = %s, index = %d, typeID = %d,  os_type = %d \n", __func__, mac_buf, tab->device_name[x], tab->vendor_name[x], idx, type, os_type);
 		return 0;
-	}else{
-		strlcpy(tab->device_name[x], oui_pt, sizeof(tab->device_name[0]));
-		strlcpy(tab->vendor_name[x], oui_pt, sizeof(tab->vendor_name[0]));
-		NMP_DEBUG("%s >> mac[%s] >> OUI data >> Not Find vendorType >> device name = %s, vendor_name = %s, index = %d, typeID = %d,  os_type = %d \n", __func__, mac_buf, tab->device_name[x], tab->vendor_name[x], index, type, base);
 	}
+	strlcpy(tab->device_name[x], oui_pt, sizeof(tab->device_name[0]));
+	strlcpy(tab->vendor_name[x], oui_pt, sizeof(tab->vendor_name[0]));
+	NMP_DEBUG("%s >> mac[%s] >> OUI data >> Not Find vendorType >> device name = %s, vendor_name = %s, index = %d, typeID = %d,  os_type = %d \n", __func__, mac_buf, tab->device_name[x], tab->vendor_name[x], idx, type, os_type);
 	return -1;
 }
 
 int QueryVendorOuiInfo(CLIENT_DETAIL_INFO_TABLE *tab, int x)
 {
-	int ret;
+	int ret = 1;
 	char mac_buf[18] = {0};
 	snprintf(mac_buf, sizeof(mac_buf), "%02X:%02X:%02X:%02X:%02X:%02X", tab->mac_addr[x][0], tab->mac_addr[x][1],
 		tab->mac_addr[x][2], tab->mac_addr[x][3], tab->mac_addr[x][4], tab->mac_addr[x][5]);
@@ -470,9 +471,9 @@ int QueryVendorOuiInfo(CLIENT_DETAIL_INFO_TABLE *tab, int x)
 		NMP_DEBUG("%s >> mac_buf : %s, check_vendorclass > %s \n", __func__, mac_buf, NMP_CL_JSON_FILE);
 		ret = check_vendorclass(mac_buf, tab, x, NMP_CL_JSON_FILE);
 	}
-	NMP_DEBUG("%s(): vendor_class_status = %d, vendorClass =  %s, os_type = %d, type = %d\n", __func__, ret, tab->vendorClass[x], tab->os_type[x], tab->type[x]);
 	if(update_oui && ret == 1)
-		check_oui(mac_buf, tab, x);
+		ret = check_oui(mac_buf, tab, x);
+	NMP_DEBUG("%s(): vendor_class_status = %d, vendorClass =  %s, os_type = %d, type = %d\n", __func__, ret, tab->vendorClass[x], tab->os_type[x], tab->type[x]);
 	if(!strcmp(tab->vendor_name[x], "ASUS") || !strcmp(tab->device_name[x], "ASUS")){
 		tab->device_flag[x] |= (1 << FLAG_ASUS);
 		NMP_DEBUG("%s(): get asus device, p_client_detail_info_tab->device_flag[i] = %d\n", __func__, tab->device_flag[x]);

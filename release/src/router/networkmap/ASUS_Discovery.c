@@ -211,7 +211,7 @@ int ASUS_Discovery()
 		);
 		if ((sizeof(asus_device_list_buf) - strlen(asus_device_list_buf)) > strlen(asus_device_buf))
 		{
-			strncat(asus_device_list_buf, asus_device_buf, strlen(asus_device_buf));
+			strlcat(asus_device_list_buf, asus_device_buf, strlen(asus_device_buf) + 1);
 		}
 		else
 		{

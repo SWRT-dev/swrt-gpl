@@ -52,9 +52,9 @@ int main(int argc, char *argv[])
 	CLIENT_DETAIL_INFO_TABLE *p_client_tab = NULL;
 	p_client_tab = init_shared_memory(p_client_tab, SHMKEY_LAN);
 	n = p_client_tab->ip_mac_num;
-	printf("p_client_tab->ip_mac_num=%d\n", n);
-	if(n == 0)
-		n = 5;
+	printf("p_client_tab->ip_mac_num=%d,%d,%d\n", n, p_client_tab->detail_info_num, p_client_tab->commit_no);
+	//if(n == 0)
+		//n = 5;
 	for(i = 0; i < n; i++){
 		printf("idx=%d,", i);
 		if (*p_client_tab->user_define[i])
@@ -76,7 +76,8 @@ int main(int argc, char *argv[])
 		printf("p_client_tab->mac=%02x:%02x:%02x:%02x:%02x:%02x,", p_client_tab->mac_addr[i][0],p_client_tab->mac_addr[i][1],p_client_tab->mac_addr[i][2],p_client_tab->mac_addr[i][3], p_client_tab->mac_addr[i][4],p_client_tab->mac_addr[i][5]);
 		printf("p_client_tab->flag=%d,%s,",p_client_tab->device_flag[i], p_client_tab->device_flag[i]&(1<<FLAG_EXIST) ? "online" : "offline");
 		printf("p_client_tab->rssi=%d\n",p_client_tab->rssi[i]);
-		
+		printf("p_client_tab->os_type=%d\n",p_client_tab->os_type[i]);
+		printf("p_client_tab->vendorClass=%s\n",p_client_tab->vendorClass[i]);
 	}
 	return 0;
 }
