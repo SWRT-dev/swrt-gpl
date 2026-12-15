@@ -13,6 +13,7 @@
 
 /* for struct utsname */
 #include <sys/utsname.h>
+#include <webapi.h>
 
 #ifdef IPSEC_DEBUG
 #define DBG(args) _dprintf args
@@ -1059,9 +1060,9 @@ void rc_ipsec_gen_cert(int skip_checking)
 
     if(strlen(ddns_name) == 0 )
     {
-        snprintf(prefix, sizeof(prefix), "wan%d_", get_active_wan_unit());
-        snprintf(remote_id, sizeof(remote_id), "%s", nvram_pf_safe_get(prefix, "ipaddr"));
-        if(strlen(remote_id) == 0){
+        snprintf(prefix, sizeof(prefix), "wan%d_ipaddr", get_active_wan_unit());
+        snprintf(remote_id, sizeof(remote_id), "%s", nvram_safe_get(prefix));
+        if(strlen(remote_id) == 0 || !validate_apply_input_value(prefix, remote_id)){
             DBG(("[Error]wan ip is not set yet, no any CAs will be created.\n"));
             return;
         }
@@ -3584,3 +3585,4 @@ void update_ipsec_server_by_sdn_remove(MTLAN_T *pmtl, size_t mtl_sz)
 	}
 }
 #endif
+

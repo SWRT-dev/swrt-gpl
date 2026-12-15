@@ -1946,3 +1946,130 @@ int get_ASUS_privacy_policy_info(struct json_object *ASUS_privacy_policy_info)
 	}
 	return HTTP_OK;
 }
+
+int check_cmd_injection_blacklist(char *para)
+{
+	if (para == NULL || *para == '\0') {
+		//_dprintf("check_xss_blacklist: para is NULL\n");
+		return 0;
+	}
+
+	if (strpbrk(para, "&|;`") != NULL) {
+		//_dprintf("check_xss_blacklist: para is Invalid\n");
+		return 1;
+	}
+
+	return 0;
+}
+
+int check_xss_blacklist(char* para, int check_www)
+{
+	char filename[256];
+	char *buf = NULL;
+	if(!para || !*para || strpbrk(para, "<>%()&`'\"") || strcasestr(para, "script") || strstr(para, "//"))
+		return 1;
+	if(!check_www)
+		return 0;
+	snprintf(filename, sizeof(filename), "/www/%s", para);
+	buf = strpbrk(filename, "?#");
+	if(buf)
+		*buf = 0x0;
+	if(check_if_file_exist(filename))
+		return 0;
+	if(strcmp(para, "send_IFTTTPincode.cgi") && strcmp(para, "cfg_onboarding.cgi"))
+		return 1;
+		//_dprintf("check_xss_blacklist: %s is not in www\n", filename);
+	return 0;
+}
+
+int validate_apply_input_value(char *name, char *value)
+{
+	char word[256] = {0}, *next;
+	if(!strcmp(name, "PM_MY_EMAIL") || !strcmp(name, "PM_SMTP_AUTH_USER") || !strcmp(name, "fb_email")
+		|| !strcmp(name, "qos_bw_rulelist") ||( strstr(name, "_ipaddr") && !strncmp(name, "wan", 3)))
+		return check_cmd_injection_blacklist(value) == 0;
+	else if(!strcmp(name, "ddns_hostname_x") && *value){
+		if(check_cmd_injection_blacklist(value))
+			return 0;
+		return check_xss_blacklist(value, 0) == 0;
+	}
+	else if(!strcmp(name, "filter_lwlist") && *value){
+		int bIsIPv6 = 0, nPort = 0;
+		char *proto, *srcip, *srcport, *dstip, *dstport;
+		unsigned char abyAddr[16] = {0};
+		// LAN/WAN filter
+		foreach_60(word, value, next){
+			if((vstrsep(&word[0], ">", &srcip, &srcport, &dstip, &dstport, &proto) != 5)) return 0;
+			if(strcmp(proto, "TCP") && strcmp(proto, "TCP ALL") && strcmp(proto, "TCP SYN")
+				 && strcmp(proto, "TCP ACK") && strcmp(proto, "TCP FIN") && strcmp(proto, "TCP RST")
+				 && strcmp(proto, "TCP URG") && strcmp(proto, "TCP PSH") && strcmp(proto, "UDP"))
+				return 0;
+			if(*srcip){
+				if(!ParseIPv4OrIPv6((const char **)&srcip, abyAddr, &nPort, &bIsIPv6)){
+					if(bIsIPv6 == 1){
+						dbg("illegal ipv6 address(srcip)\n");
+						return 0;
+					}
+					if(illegal_ipv4_address_with_star(srcip) < 0){
+						dbg("illegal ipv4 address(srcip)\n");
+						return 0;
+					}
+				}
+			}
+			if(*dstip){
+				if(!ParseIPv4OrIPv6((const char **)&dstip, abyAddr, &nPort, &bIsIPv6)){
+					if(bIsIPv6 == 1){
+						dbg("illegal ipv6 address(dstip)\n");
+						return 0;
+					}
+					if(illegal_ipv4_address_with_star(dstip) < 0){
+						dbg("illegal ipv4 address(dstip)\n");
+						return 0;
+					}
+				}
+			}
+			if(*srcport && !validate_network_filter_port(srcport)){
+				dbg("illegal srcport\n");
+				return 0;
+			}
+			if(*dstport && !validate_network_filter_port(dstport)){
+				dbg("illegal dstport\n");
+				return 0;
+			}
+		}
+		return 1;
+	}
+	else if(!strcmp(name, "keyword_rulelist") && *value){
+		int i;
+		foreach_60(word, value, next){
+			if(strlen(word) > 32)
+				return 0;
+			for(i = 0; i < strlen(word); i++){
+				if(isprint(word[i]) == 0)//' ' - '`'
+					return 0;
+			}
+		}
+	}
+	else if(!strcmp(name, "url_rulelist") && *value){
+		char *enable, *addr, *url;
+		foreach_60(word, value, next){
+			if((vstrsep(&word[0], ">", &enable, &addr, &url)) != 3) return 0;
+			if(strcmp(enable, "1") || strcmp(addr, "ALL"))
+				return 0;
+			if(!*url || strlen(url) > 32 || check_cmd_injection_blacklist(url))
+				return 0;
+		}
+	}
+	else if(!strcmp(name, "filter_wllist") && *value){
+		char *proto, *flag, *srcip, *srcport, *dstip, *dstport;
+		foreach_60(word, value, next){
+ 			if((vstrsep(&word[0], ">", &proto, &flag, &srcip, &srcport, &dstip, &dstport) != 6))
+				continue;
+			if(strcmp(proto, "TCP") && strcmp(proto, "UDP"))
+				return 0;
+			if(illegal_ipv4_address(srcip) || safe_atoi(dstport) < 0 || safe_atoi(dstport) > 65535)
+				return 0;
+		}
+	}
+	return 1;
+}

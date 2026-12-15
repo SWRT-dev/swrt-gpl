@@ -1,6 +1,7 @@
 #ifndef __WEBAPI_H__
 #define __WEBAPI_H__
 
+#include <json.h>
 #ifdef RTCONFIG_CFGSYNC
 #include <cfg_capability.h>
 #endif
@@ -162,6 +163,10 @@ extern int do_firmware_check(int from_id, int wait_result);
 extern int do_firmware_upgrade(void);
 extern int do_feedback_mail(struct json_object *feedback_obj);
 extern int is_noFwManual(void);
+extern int check_cmd_injection_blacklist(char *para);
+extern int check_xss_blacklist(char* para, int check_www);
+extern int validate_apply_input_value(char *name, char *value);
+extern int detect_vul_scan(void);
 extern int do_upload_config(void);
 #if defined(RTCONFIG_ASD) || defined(RTCONFIG_AHS)
 extern int set_security_update(char *security_update);
