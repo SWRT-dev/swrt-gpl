@@ -54,6 +54,24 @@ void auto_generate_config(void)
 		swrtmesh_generate_hosts_config();
 }
 
+void swrtmesh_uci_detect(void)
+{
+	int found = 0;
+	char line[128];
+	FILE *fp = NULL;
+	if((fp = fopen("/etc/config/mapcontroller", "r")) != NULL){
+		while(fgets(line, sizeof(line), fp) != NULL){
+			if(strstr(line, "ifname")){
+				found = 1;
+				break;
+			}
+		}
+		fclose(fp);
+		if(found == 0)
+			unlink("/etc/config/mapcontroller");//
+	}
+}
+
 void swrtmesh_wl_sync_uci(void)
 {
 }
@@ -94,6 +112,7 @@ int start_swrtmesh(void)
 		//idx++;
 		//ieee1905_argv[idx] = "-f";
 	}
+	swrtmesh_uci_detect();
 	auto_generate_config();
 //	swrtmesh_wl_sync_uci();
 	_eval(ubusd_argv, NULL, 0, &pid);

@@ -1087,16 +1087,14 @@ unsigned int mtk_mcs_to_rate(unsigned char mcs, unsigned char phy_mode, unsigned
 	return value;
 }
 
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 void mtk_parse_ratedata(unsigned short ratedata, unsigned char *phymode, unsigned char *mcs, unsigned char *bw,
 	unsigned char *vht_nss,	 unsigned char *sgi, unsigned char *stbc)
-{
-#if 0
-	*phymode = (ratedata >> 14) & 0x3;
-	*mcs = ratedata & 0xF;
-	*bw = (ratedata >> 7) & 0x1;
-	*sgi = (ratedata >> 8) & 0x1;
-	*stbc = (ratedata >> 9) & 0x1;
 #else
+void mtk_parse_ratedata(uint32_t ratedata, unsigned char *phymode, unsigned char *mcs, unsigned char *bw,
+	unsigned char *vht_nss,	 unsigned char *sgi, unsigned char *stbc)
+#endif
+{
 	HTTRANSMIT_SETTING ht;
 	ht.word = ratedata;
 
@@ -1105,7 +1103,6 @@ void mtk_parse_ratedata(unsigned short ratedata, unsigned char *phymode, unsigne
 	*bw = ht.field.BW;
 	*sgi = ht.field.ShortGI;
 	*stbc = ht.field.STBC;
-#endif
 	*vht_nss = 0;
 	if (*phymode == MODE_VHT
 #if defined(RTCONFIG_WLMODULE_MT7915D_AP) || defined(RTCONFIG_MT798X) || defined(RTCONFIG_MT799X)

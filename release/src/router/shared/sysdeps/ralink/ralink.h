@@ -91,11 +91,19 @@ extern const char APCLI_2G[];
 typedef union _HTTRANSMIT_SETTING {
 #ifdef RT_BIG_ENDIAN
 	struct {
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 		unsigned short MODE:3;	/* Use definition MODE_xxx. */
+#else
+		unsigned short MODE:4;	/* Use definition MODE_xxx. */
+#endif
 		unsigned short iTxBF:1;
 		unsigned short eTxBF:1;
 		unsigned short STBC:1;	/* only support in HT/VHT mode with MCS0~7 */
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 		unsigned short ShortGI:1;
+#else
+		unsigned short ShortGI:2;
+#endif
 		unsigned short BW:2;	/* channel bandwidth 20MHz/40/80 MHz */
 		unsigned short ldpc:1;
 		unsigned short MCS:6;	/* MCS */
@@ -105,14 +113,26 @@ typedef union _HTTRANSMIT_SETTING {
 		unsigned short MCS:6;
 		unsigned short ldpc:1;
 		unsigned short BW:2;
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 		unsigned short ShortGI:1;
+#else
+		unsigned short ShortGI:2;
+#endif
 		unsigned short STBC:1;
 		unsigned short eTxBF:1;
 		unsigned short iTxBF:1;
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 		unsigned short MODE:3;
+#else
+		unsigned short MODE:4;
+#endif
 	} field;
 #endif
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 	unsigned short word;
+#else
+	uint32_t word;
+#endif
 } HTTRANSMIT_SETTING, *PHTTRANSMIT_SETTING;
 
 /* MIMO Tx parameter, ShortGI, MCS, STBC, etc.  these are fields in TXWI. Don't change this definition!!! */
@@ -138,10 +158,19 @@ typedef struct _RT_802_11_MAC_ENTRY {
 	char AvgRssi1;
 	char AvgRssi2;
 	uint32_t ConnectedTime;
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 	MACHTTRANSMIT_SETTING TxRate;
 	uint32_t LastRxRate;
+#else
+	HTTRANSMIT_SETTING TxRate;
+	HTTRANSMIT_SETTING LastRxRate;
+#endif
 	short StreamSnr[3];				/* BF SNR from RXWI. Units=0.25 dB. 22 dB offset removed */
 	short SoundingRespSnr[3];			/* SNR from Sounding Response. Units=0.25 dB. 22 dB offset removed */
+#if !defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)//7981 or later
+	uint32_t EncryMode;
+	uint32_t AuthMode;
+#endif
 } RT_802_11_MAC_ENTRY, *PRT_802_11_MAC_ENTRY;
 
 typedef struct _RT_802_11_MAC_TABLE {
@@ -153,8 +182,13 @@ typedef struct _RT_802_11_MAC_TABLE {
 #define RT_802_11_MAC_ENTRY_for_2G			RT_802_11_MAC_ENTRY
 #define RT_802_11_MAC_TABLE_5G				RT_802_11_MAC_TABLE
 #define RT_802_11_MAC_TABLE_2G				RT_802_11_MAC_TABLE
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP)
 #define MACHTTRANSMIT_SETTING_for_2G		MACHTTRANSMIT_SETTING
 #define MACHTTRANSMIT_SETTING_for_5G		MACHTTRANSMIT_SETTING
+#else
+#define MACHTTRANSMIT_SETTING_for_2G		HTTRANSMIT_SETTING
+#define MACHTTRANSMIT_SETTING_for_5G		HTTRANSMIT_SETTING
+#endif
 #if defined(RTCONFIG_RALINK_MT7622) || defined(RTCONFIG_WLMODULE_MT7629_AP)
 #else
 #define INIC_VLAN_ID_START	4 //first vlan id used for RT3352 iNIC MII
@@ -839,8 +873,13 @@ int ra_gpio_write_bit(int idx, int value);
 extern int wl_ioctl(const char *ifname, int cmd, struct iwreq *pwrq);
 
 //cal the rate from MACHTTRANSMIT_SETTING structure replied from ioctl(CMD_RTPRIV_IOCTL_GET_MAC_TABLE_STRUCT)
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 extern void mtk_parse_ratedata(unsigned short ratedata, unsigned char *phymode, unsigned char *mcs, unsigned char *bw,
 	unsigned char *vht_nss,	 unsigned char *sgi, unsigned char *stbc);
+#else
+extern void mtk_parse_ratedata(uint32_t ratedata, unsigned char *phymode, unsigned char *mcs, unsigned char *bw,
+	unsigned char *vht_nss,	 unsigned char *sgi, unsigned char *stbc);
+#endif
 extern unsigned int mtk_mcs_to_rate(unsigned char mcs, unsigned char phy_mode, unsigned char bw, unsigned char sgi, unsigned char vht_nss, int unit);
 
 /* for ATE Get_WanLanStatus command */

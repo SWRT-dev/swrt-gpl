@@ -31,8 +31,13 @@ int mtk_getSTAInfo(int unit, struct stainfo **sta_info)
 		mp = (RT_802_11_MAC_TABLE_5G *)wrq.u.data.pointer;
 		xTxR = nvram_pf_get_int(prefix, "HT_RxStream");
 		if(mp->Num > 0){
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 			unsigned short tx_ratedata = 0;
 			unsigned short rx_ratedata = 0;
+#else
+			uint32_t tx_ratedata = 0;
+			uint32_t rx_ratedata = 0;
+#endif
 			unsigned char phy, mcs, bw, vht_nss, sgi, stbc;
 			unsigned char r_phy, r_mcs, r_bw, r_vht_nss, r_sgi, r_stbc;
 			for(i = 0; i < mp->Num; i++){
@@ -77,7 +82,11 @@ int mtk_getSTAInfo(int unit, struct stainfo **sta_info)
 				}else
 					info->rssi = 0;
 				tx_ratedata = mp->Entry[i].TxRate.word;
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 				rx_ratedata = (unsigned short)(mp->Entry[i].LastRxRate & 0xffff);
+#else
+				rx_ratedata = mp->Entry[i].LastRxRate.word;
+#endif
 				mtk_parse_ratedata(tx_ratedata, &phy, &mcs, &bw, &vht_nss, &sgi, &stbc);
 				mtk_parse_ratedata(rx_ratedata, &r_phy, &r_mcs, &r_bw, &r_vht_nss, &r_sgi, &r_stbc);
 				info->conn_time = mp->Entry[i].ConnectedTime;

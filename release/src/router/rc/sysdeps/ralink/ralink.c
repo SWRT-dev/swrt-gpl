@@ -5528,7 +5528,9 @@ void ralink_hostapd_start(void)
 				r = snprintf(entropy_path, sizeof(entropy_path), "/var/run/entropy_%s.bin", wif);
 				if(unlikely(r < 0))
 					dbg("snprintf failed\n");
-				doSystem("echo \"%s -B -P %s -f %s -e %s %s\" >> /tmp/hostapd.log", hostapd_path, pid_path, log_path, entropy_path, conf_path);
+				/* Country */
+				fprintf(fp, "iw reg set %s\n", nvram_pf_safe_get(prefix, "country_code"));
+				//doSystem("echo \"%s -B -P %s -f %s -e %s %s\" >> /tmp/hostapd.log", hostapd_path, pid_path, log_path, entropy_path, conf_path);
 				fprintf(fp, "while [ -z $(pidof hostapd_%s) ]\n", wif);
 				fprintf(fp, "do\n");
 				//fprintf(fp, "%s -B -P %s -f %s -e %s -dddd %s\n", hostapd_path, pid_path, log_path, entropy_path, conf_path);

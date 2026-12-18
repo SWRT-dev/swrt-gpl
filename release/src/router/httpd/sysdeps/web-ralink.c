@@ -751,15 +751,48 @@ wl_status(int eid, webs_t wp, int argc, char_t **argv, int unit)
 		);																			\
 	}
 
+#define SHOW_STA_INFO_NEW(_p,_i,_st, _unit) {											\
+		int hr, min, sec;															\
+		unsigned char phy, mcs, bw, vht_nss, sgi, stbc;								\
+		unsigned char phy_r, mcs_r, bw_r, vht_nss_r, sgi_r, stbc_r;					\
+		_st *Entry = ((_st *)(_p)) + _i;											\
+		hr = Entry->ConnectedTime/3600;												\
+		min = (Entry->ConnectedTime % 3600)/60;										\
+		sec = Entry->ConnectedTime - hr*3600 - min*60;								\
+		mtk_parse_ratedata(Entry->TxRate.word, &phy, &mcs, &bw, &vht_nss, &sgi, &stbc);		\
+		mtk_parse_ratedata(Entry->LastRxRate.word, &phy_r, &mcs_r, &bw_r, &vht_nss_r, &sgi_r, &stbc_r);		\
+		ret+=websWrite(wp, "%02X:%02X:%02X:%02X:%02X:%02X %s %-7s %s %s %s  %3dM  %3dM %02d:%02d:%02d\n",		\
+				Entry->Addr[0], Entry->Addr[1],										\
+				Entry->Addr[2], Entry->Addr[3],										\
+				Entry->Addr[4], Entry->Addr[5],										\
+				Entry->Psm ? "Yes" : "NO ",											\
+				GetPhyMode(phy),													\
+				GetBW(phy, bw),															\
+				sgi ? "Yes" : "NO ",												\
+				stbc ? "Yes" : "NO ",												\
+				mtk_mcs_to_rate(mcs, phy, bw, sgi, vht_nss, _unit),					\
+				mtk_mcs_to_rate(mcs_r, phy_r, bw_r, sgi_r, vht_nss_r, _unit),		\
+				hr, min, sec														\
+		);																			\
+	}
+
 	if (!strcmp(ifname, WIF_2G)) {
 		for (i=0;i<mp->Num;i++) {
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP)
 			SHOW_STA_INFO(mp2->Entry, i, RT_802_11_MAC_ENTRY_for_2G, 0);
+#else
+			SHOW_STA_INFO_NEW(mp2->Entry, i, RT_802_11_MAC_ENTRY_for_2G, 0);
+#endif
 		}
 	}
 #if defined(RTCONFIG_HAS_5G)
 	else {
 		for (i=0;i<mp->Num;i++) {
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP)
 			SHOW_STA_INFO(mp->Entry, i, RT_802_11_MAC_ENTRY_for_5G, 1);
+#else
+			SHOW_STA_INFO_NEW(mp->Entry, i, RT_802_11_MAC_ENTRY_for_5G, 1);
+#endif
 		}
 	}
 #endif	/* RTCONFIG_HAS_5G */

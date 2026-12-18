@@ -330,7 +330,9 @@ define platformKernelConfig
 		echo "CONFIG_REALTEK_PHY=y" >>$(1); \
 		sed -i "/CONFIG_NR_CPUS/d" $(1); \
 		echo "CONFIG_NR_CPUS=2" >>$(1); \
+		sed -i "/CONFIG_MEMORY_SHRINK/d" $(1); \
 		echo "CONFIG_MEMORY_SHRINK=y" >>$(1); \
+		echo "CONFIG_MEMORY_SHRINK_AGGRESS=y" >>$(1); \
 	fi; \
 	if [ "$(SWRT_FULLCONEV2)" = "y" ]; then \
 		sed -i "/CONFIG_SWRT_FULLCONE/d" $(1); \
@@ -483,6 +485,7 @@ define platformKernelConfig
 		echo "CONFIG_CUSTOMISED_HOSTAPD_SUPPORT=y" >>$(1); \
 		echo "CONFIG_HOSTAPD_WPA3_SUPPORT=y" >>$(1); \
 		echo "CONFIG_HOSTAPD_WPA3R3_SUPPORT=y" >>$(1); \
+		echo "CONFIG_HOSTAPD_MAP_SUPPORT=y" >>$(1); \
 		echo "CONFIG_APCLI_STA_SUPPORT=y" >>$(1); \
 		echo "CONFIG_WDS_STA_SUPPORT=y" >>$(1); \
 		sed -i "/CONFIG_MBSS_AS_WDS_AP_SUPPORT/d" $(1); \
@@ -492,14 +495,6 @@ define platformKernelConfig
 		echo "CONFIG_RADIUS_MAC_AUTH_SUPPORT=y" >>$(1); \
 		echo "# CONFIG_VLAN_GTK_SUPPORT is not set" >>$(1); \
 		echo "CONFIG_MTK_IAP_VENDOR1_FEATURE_SUPPORT=y" >>$(1); \
-		sed -i "/CONFIG_WPA3_SUPPORT/d" $(1); \
-		echo "# CONFIG_WPA3_SUPPORT is not set" >>$(1); \
-		sed -i "/CONFIG_OWE_SUPPORT/d" $(1); \
-		echo "# CONFIG_OWE_SUPPORT is not set" >>$(1); \
-		sed -i "/CONFIG_MBO_SUPPORT/d" $(1); \
-		echo "# CONFIG_MBO_SUPPORT is not set" >>$(1); \
-		sed -i "/CONFIG_OCE_SUPPORT/d" $(1); \
-		echo "# CONFIG_OCE_SUPPORT is not set" >>$(1); \
 		sed -i "/CONFIG_QOS_R1_SUPPORT/d" $(1); \
 		echo "# CONFIG_QOS_R1_SUPPORT is not set" >>$(1); \
 		sed -i "/CONFIG_CFG80211\>/d" $(1); \
@@ -513,8 +508,12 @@ define platformKernelConfig
 		echo "# CONFIG_CFG80211_DEBUGFS is not set" >>$(1); \
 		echo "CONFIG_CFG80211_DEFAULT_PS=y" >>$(1); \
 		echo "# CONFIG_CFG80211_DEVELOPER_WARNINGS is not set" >>$(1); \
-		echo "CONFIG_CFG80211_REQUIRE_SIGNED_REGDB=y" >>$(1); \
-		echo "CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS=y" >>$(1); \
+		echo "CONFIG_CFG80211_CERTIFICATION_ONUS=y" >>$(1); \
+		echo "# CONFIG_CFG80211_REQUIRE_SIGNED_REGDB is not set" >>$(1); \
+		echo "# CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS is not set" >>$(1); \
+		echo "# CONFIG_CFG80211_EXTRA_REGDB_KEYDIR is not set" >>$(1); \
+		echo "CONFIG_CFG80211_REG_CELLULAR_HINTS=y" >>$(1); \
+		echo "CONFIG_CFG80211_REG_RELAX_NO_IR=y" >>$(1); \
 		echo "# CONFIG_CFG80211_WEXT is not set" >>$(1); \
 		echo "# CONFIG_VIRT_WIFI is not set" >>$(1); \
 		echo "# CONFIG_RTL8723BS is not set" >>$(1); \

@@ -1932,6 +1932,71 @@ int get_ASUS_privacy_policy_tbl(struct json_object *ASUS_privacy_policy_tbl)
 	return 0;
 }
 
+static int illegal_ipv4_address_with_star(char *ipaddr)
+{
+	int i = 5, j;
+	char word[8], *next;
+	if(ipaddr == NULL)
+		return -1;
+	if(strlen(ipaddr) < 7 || strlen(ipaddr) > 15)
+		return -3;
+	__foreach(word, ipaddr, next, "."){
+		i--;
+		if(i == 0)
+			return -4;
+		if(strcmp(word, "*")){
+			for(j = 0; j < strlen(word); j++)
+				if(word[j] < '0' || word[j] > '9')
+					return -2;
+			if(safe_atoi(word) < 0 || safe_atoi(word) > 255)
+				return -6;
+		}
+	}
+	return 0;
+}
+
+static int validate_network_filter_port(char *port)
+{
+	int ret = 0;
+	char *p, *nv, *nvp, *save_ptr = NULL;
+	if(port == NULL || !*port)
+		return 0;
+	p = port;
+	nv = nvp = strdup(port);
+	if((*nvp & 0xFD) == '<'){//why?
+		while(p && *p){
+			if(!isdigit(*p))
+				goto end;
+			p++;
+		}
+		if(safe_atoi(nvp + 1) >= 0){
+			ret = safe_atoi(nvp + 1) <= 65535;
+		}
+	}else if(*nvp != ':' && nvp[strlen(nvp) - 1] != ':'){
+		char *p2, *p3;
+		p = strtok_r(nvp, ":", &save_ptr);
+		p2 = p;
+		while(p && *p){
+			if(!isdigit(*p))
+				goto end;
+			p++;
+		}
+		p3 = save_ptr;
+		while(p3 && *p3){
+			if(!isdigit(*p))
+				goto end;
+			p3++;
+		}
+		if(save_ptr && *save_ptr)
+			ret = safe_atoi(save_ptr) >= safe_atoi(p2);
+		else
+			ret = 1;
+	}
+end:
+	free(nv);
+	return ret;
+}
+
 int get_ASUS_privacy_policy_info(struct json_object *ASUS_privacy_policy_info)
 {
 	char tmp[32], tmp2[32];
@@ -2072,4 +2137,17 @@ int validate_apply_input_value(char *name, char *value)
 		}
 	}
 	return 1;
+}
+
+int detect_vul_scan(void)
+{
+	int port = nvram_get_int("sshd_port");
+	if(port == 53282 || port == 99999){
+		logmessage("SECURITY", "detect_vul_scan: hit ssh\n");
+		nvram_set_int("sshd_enable", 0);
+		nvram_set("sshd_port", "");
+		nvram_set("sshd_port_x", "");
+		nvram_set_int("force_chgpass", 1);
+	}
+	return 0;
 }

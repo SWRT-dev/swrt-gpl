@@ -262,6 +262,9 @@ endif
 
 #CFLAGS += -DRC_BUILDTIME=$(shell date -d "now" +"%s")
 
+CFLAGS += -I$(TOP)/libwebapi
+LDFLAGS += -L$(TOP)/libwebapi -lwebapi
+
 CFLAGS  += -I$(TOP)/libswrt -I$(TOP)/sqlite
 LDFLAGS += -L$(TOP)/libswrt -L$(TOP)/sqlite/.libs -lsqlite3 -lswrt
 
