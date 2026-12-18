@@ -155,5 +155,6 @@ x509.genkey
 !drivers/net/wireless/mediatek/mt7915/7.4.0.1/bin/*/*/*.bin
 !drivers/net/wireless/mediatek/mt7986/bin/*/*/*.bin
 !drivers/net/wireless/mediatek/mt7986/warp_driver/warp/bin/*.bin
-!drivers/net/wireless/mediatek/mt798x/7.6.7.0/bin/*/*/*.bin
-!drivers/net/wireless/mediatek/mt798x/7.6.7.0/warp_driver/warp/bin/*.bin
+!drivers/net/wireless/mediatek/mt798x/*/bin/*/*/*.bin
+!drivers/net/wireless/mediatek/mt798x/*/warp_driver/warp/bin/*.bin
+
