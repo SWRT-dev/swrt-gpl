@@ -2839,7 +2839,7 @@ char *nvram_pf_get(const char *prefix, const char *name)
 			return NULL;
 	}
 
-	v = nvram_get(strlcat_r(prefix, name, tmp, sizeof(tmp)));
+	v = nvram_get(strlcat_r(prefix, name, t, size));
 
 	if (t != tmp)
 		free(t);
@@ -2870,7 +2870,7 @@ int nvram_pf_set(const char *prefix, const char *name, const char *value)
 			return -ENOMEM;
 	}
 
-	r = nvram_set(strlcat_r(prefix, name, tmp, sizeof(tmp)), value);
+	r = nvram_set(strlcat_r(prefix, name, t, size), value);
 
 	if (t != tmp)
 		free(t);
