@@ -726,6 +726,7 @@ wl_status(int eid, webs_t wp, int argc, char_t **argv, int unit)
 	ret+=websWrite(wp, "%-18s%-4s%-8s%-4s%-4s%-5s%-7s%-7s%-12s\n",
 			   "MAC", "PSM", "PhyMode", "BW", "SGI", "STBC", "TxRate", "RxRate", "Connect Time");
 
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 #define SHOW_STA_INFO(_p,_i,_st, _unit) {											\
 		int hr, min, sec;															\
 		unsigned char phy, mcs, bw, vht_nss, sgi, stbc;								\
@@ -750,7 +751,7 @@ wl_status(int eid, webs_t wp, int argc, char_t **argv, int unit)
 				hr, min, sec														\
 		);																			\
 	}
-
+#else
 #define SHOW_STA_INFO_NEW(_p,_i,_st, _unit) {											\
 		int hr, min, sec;															\
 		unsigned char phy, mcs, bw, vht_nss, sgi, stbc;								\
@@ -775,10 +776,11 @@ wl_status(int eid, webs_t wp, int argc, char_t **argv, int unit)
 				hr, min, sec														\
 		);																			\
 	}
+#endif
 
 	if (!strcmp(ifname, WIF_2G)) {
 		for (i=0;i<mp->Num;i++) {
-#if defined(RTCONFIG_WLMODULE_MT7615E_AP)
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 			SHOW_STA_INFO(mp2->Entry, i, RT_802_11_MAC_ENTRY_for_2G, 0);
 #else
 			SHOW_STA_INFO_NEW(mp2->Entry, i, RT_802_11_MAC_ENTRY_for_2G, 0);
@@ -788,7 +790,7 @@ wl_status(int eid, webs_t wp, int argc, char_t **argv, int unit)
 #if defined(RTCONFIG_HAS_5G)
 	else {
 		for (i=0;i<mp->Num;i++) {
-#if defined(RTCONFIG_WLMODULE_MT7615E_AP)
+#if defined(RTCONFIG_WLMODULE_MT7615E_AP) || defined(RTCONFIG_WLMODULE_MT7915D_AP)
 			SHOW_STA_INFO(mp->Entry, i, RT_802_11_MAC_ENTRY_for_5G, 1);
 #else
 			SHOW_STA_INFO_NEW(mp->Entry, i, RT_802_11_MAC_ENTRY_for_5G, 1);
