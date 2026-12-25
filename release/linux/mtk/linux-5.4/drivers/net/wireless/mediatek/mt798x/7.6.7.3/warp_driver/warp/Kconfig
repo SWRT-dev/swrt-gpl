@@ -23,7 +23,7 @@ config WED_HW_RRO_SUPPORT
 
 config WARP_MEMORY_LEAK_DBG
 	bool "Memory leak debug"
-	depends on !MTK_MEMORY_SHRINK && WARP_DBG_SUPPORT
+	depends on !MEMORY_SHRINK && WARP_DBG_SUPPORT
 	default y
 
 config WARP_CHIPSET
