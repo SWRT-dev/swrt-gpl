@@ -14,14 +14,11 @@ HTTP POST
 #
 # Client-side
 <client>
-<server>
-none
-</server>
- <name>
+<name>
 Reject using -T and -d at once
- </name>
- <command>
--T log/%TESTNUMBER -d input http://never-accessed
+</name>
+<command>
+-T %LOGDIR/%TESTNUMBER -d input http://never-accessed
 </command>
 </client>
 
@@ -32,7 +29,7 @@ Reject using -T and -d at once
 2
 </errorcode>
 <stderr mode="text">
-Warning: You can only select one HTTP request method! You asked for both PUT 
+Warning: You can only select one HTTP request method! You asked for both PUT%spc%
 Warning: (-T, --upload-file) and POST (-d, --data).
 </stderr>
 </verify>

@@ -28,31 +28,27 @@ Funny-head: yesyes
 #
 # Client-side
 <client>
-<file name="log/save">
+<file name="%LOGDIR/save">
 exists before command runs
 </file>
 <server>
 http
 </server>
- <name>
+<name>
 --remove-on-error with --no-clobber and an added number
- </name>
+</name>
  <command option="no-output">
-http://%HOSTIP:%HTTPPORT/%TESTNUMBER -o log/save --remove-on-error --no-clobber
+http://%HOSTIP:%HTTPPORT/%TESTNUMBER -o %LOGDIR/save --remove-on-error --no-clobber
 </command>
 </client>
 
 #
-# Verify data after the test has been "shot". hyper doesn't do error 18
+# Verify data after the test has been "shot".
 <verify>
 <errorcode>
-%if hyper
-56
-%else
 18
-%endif
 </errorcode>
-<protocol>
+<protocol crlf="headers">
 GET /%TESTNUMBER HTTP/1.1
 Host: %HOSTIP:%HTTPPORT
 User-Agent: curl/%VERSION
@@ -61,11 +57,11 @@ Accept: */*
 </protocol>
 
 # this file should be untouched
-<file name="log/save">
+<file name="%LOGDIR/save">
 exists before command runs
 </file>
 # the file should be empty now
-<file2 name="log/save.1">
+<file2 name="%LOGDIR/save.1">
 </file2>
 </verify>
 </testcase>

@@ -1,3 +1,9 @@
+<!--
+Copyright (C) Daniel Stenberg, <daniel@haxx.se>, et al.
+
+SPDX-License-Identifier: curl
+-->
+
 # Items to be removed from future curl releases
 
 If any of these deprecated features is a cause for concern for you, please
@@ -6,41 +12,79 @@ email the
 as soon as possible and explain to us why this is a problem for you and
 how your use case cannot be satisfied properly using a workaround.
 
-## NSS
+## Windows CE
 
-We remove support for building curl with the NSS TLS library in August 2022.
+Windows CE "mainstream support" ended on October 9, 2018, and "Extended
+Support" ended on October 10, 2023.
 
-- There are very few users left who use curl+NSS
-- NSS has very few users outside of curl as well (primarily Firefox)
-- NSS is harder than ever to find documentation for
-- NSS was always "best" used with Red Hat Linux when they provided additional
-  features on top of the regular NSS that is not shipped by the vanilla library
+curl drops all support in November 2025.
 
-Starting in 7.82.0, building curl to use NSS configure requires the additional
-flag --with-nss-deprecated in an attempt to highlight these plans.
+## VS2008
 
-## NPN
+curl drops support for getting built with Microsoft Visual Studio 2008 in
+November 2025.
 
-We make selecting NPN a no-op starting in August 2022.
+The only reason we kept support for this version is for Windows CE - and we
+intend to remove support for that Operating System in this time frame as well.
+Bumping the minimum to VS2010. VS2008 is a pain to support.
 
-**Next Protocol Negotiation** is a TLS extension that was created and used for
-agreeing to use the SPDY protocol (the precursor to HTTP/2) for HTTPS. In the
-early days of HTTP/2, before the spec was finalized and shipped, the protocol
-could be enabled using this extension with some servers.
+Previous discussion and details: https://github.com/curl/curl/discussions/15972
 
-curl supports the NPN extension with some TLS backends since then, with a
-command line option `--npn` and in libcurl with `CURLOPT_SSL_ENABLE_NPN`.
+## Windows XP
 
-HTTP/2 proper is made to use the ALPN (Application-Layer Protocol Negotiation)
-extension and the NPN extension has no purposes anymore. The HTTP/2 spec was
-published in May 2015.
+In January 2026, curl drops support for Windows XP and Server 2003. Their
+"mainstream support" ended in 2014, with final updates on May 14, 2019.
 
-Today, use of NPN in the wild should be extremely rare and most likely totally
-extinct. Chrome removed NPN support in Chrome 51, shipped in
-June 2016. Removed in Firefox 53, April 2017.
+Making the new minimum target Windows version Vista / Server 2008.
 
-## past removals
+## c-ares 1.16.0
 
- - Pipelining
- - axTLS
- - PolarSSL
+In March 2026, we drop support for all c-ares versions before 1.16.0.
+
+## OpenSSL 1.0.2
+
+OpenSSL and others only ship fixes for this version to paying customers,
+meaning users of the free version risk being vulnerable.
+
+We remove support for this OpenSSL version from curl in December 2025.
+
+## OpenSSL 1.1.1
+
+OpenSSL and others only ship fixes to paying customers, meaning users of the
+free version risk being vulnerable.
+
+We remove support for this OpenSSL version from curl in December 2025.
+
+## OpenSSL-QUIC
+
+OpenSSL-QUIC is what we call the curl QUIC backend that uses the OpenSSL QUIC
+stack.
+
+ - It is slower and uses more memory than the alternatives and is only
+   experimental in curl.
+ - It gets little attention from OpenSSL and we have no expectation of the
+   major flaws getting corrected anytime soon.
+ - No one has spoken up for keeping it
+ - curl users building with vanilla OpenSSL can still use QUIC through the
+   means of ngtcp2
+
+We remove the OpenSSL-QUIC backend in March 2026.
+
+## Past removals
+
+ - axTLS (removed in 7.63.0)
+ - Pipelining (removed in 7.65.0)
+ - PolarSSL (removed in 7.69.0)
+ - NPN (removed in 7.86.0)
+ - Support for systems without 64-bit data types (removed in 8.0.0)
+ - NSS (removed in 8.3.0)
+ - gskit (removed in 8.3.0)
+ - MinGW v1 (removed in 8.4.0)
+ - NTLM_WB (removed in 8.8.0)
+ - space-separated `NOPROXY` patterns (removed in 8.9.0)
+ - hyper (removed in 8.12.0)
+ - Support for Visual Studio 2005 and older (removed in 8.13.0)
+ - Secure Transport (removed in 8.15.0)
+ - BearSSL (removed in 8.15.0)
+ - msh3 (removed in 8.16.0)
+ - winbuild build system (removed in 8.17.0)

@@ -16,7 +16,7 @@ that FTP
 works
   so does it?
 </data>
-<datacheck>
+<datacheck crlf="yes">
 Content-Length: 51
 Accept-ranges: bytes
 </datacheck>
@@ -30,10 +30,10 @@ ftp
 <tool>
 lib%TESTNUMBER
 </tool>
- <name>
+<name>
 FTP a file with NOBODY yes and HEADER no
- </name>
- <command>
+</name>
+<command>
 ftp://%HOSTIP:%FTPPORT/%TESTNUMBER
 </command>
 
@@ -44,7 +44,7 @@ ftp://%HOSTIP:%FTPPORT/%TESTNUMBER
 # There's no MTDM in the protocol here since this code doesn't ask for the
 # time/date of the file
 <verify>
-<protocol>
+<protocol crlf="yes">
 USER anonymous
 PASS ftp@example.com
 PWD

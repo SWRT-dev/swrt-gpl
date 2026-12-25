@@ -34,10 +34,10 @@ contents2
 <server>
 http
 </server>
- <name>
-HTTP connection re-use with different credentials
- </name>
- <command>
+<name>
+HTTP connection reuse with different credentials
+</name>
+<command>
 http://%HOSTIP:%HTTPPORT/%TESTNUMBER -u user1:password1 --next http://%HOSTIP:%HTTPPORT/%TESTNUMBER0001 -u 2user:password2
 </command>
 </client>
@@ -45,16 +45,16 @@ http://%HOSTIP:%HTTPPORT/%TESTNUMBER -u user1:password1 --next http://%HOSTIP:%H
 #
 # Verify data after the test has been "shot"
 <verify>
-<protocol>
+<protocol crlf="headers">
 GET /%TESTNUMBER HTTP/1.1
 Host: %HOSTIP:%HTTPPORT
-Authorization: Basic dXNlcjE6cGFzc3dvcmQx
+Authorization: Basic %b64[user1:password1]b64%
 User-Agent: curl/%VERSION
 Accept: */*
 
 GET /%TESTNUMBER0001 HTTP/1.1
 Host: %HOSTIP:%HTTPPORT
-Authorization: Basic MnVzZXI6cGFzc3dvcmQy
+Authorization: Basic %b64[2user:password2]b64%
 User-Agent: curl/%VERSION
 Accept: */*
 
