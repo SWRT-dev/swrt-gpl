@@ -16914,9 +16914,10 @@ do_vpnupload_post(char *url, FILE *stream, int len, char *boundary)
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
@@ -17989,9 +17990,10 @@ do_caupload_post(char *url, FILE *stream, int len, char *boundary)
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
@@ -18104,9 +18106,10 @@ do_ipsecupload_post(char *url, FILE *stream, int len, char *boundary)
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
@@ -18892,9 +18895,10 @@ do_ipsec_s2s_upload_post(char *url, FILE *stream, int len, char *boundary)
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
@@ -19366,7 +19370,7 @@ static void do_get_app_client_stats(char *url, FILE *stream) {
  FINISH:
 
     if (res==0 && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -19411,7 +19415,7 @@ static void do_dns_block_stats(char *url, FILE *stream) {
 
 FINISH:
     if (res==0 && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -19465,7 +19469,7 @@ static void do_dns_block_list(char *url, FILE *stream) {
 
 FINISH:
     if (res==0 && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -19508,7 +19512,7 @@ static void do_dns_block_list_insert_or_update(char *url, FILE *stream) {
 FINISH:
     /*
     if (res==0 && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -21358,9 +21362,10 @@ do_splash_page_post(char *url, FILE *stream, int len, char *boundary) {
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
@@ -21478,9 +21483,10 @@ do_splash_page_post_SDN(char *url, FILE *stream, int len, char *boundary) {
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
@@ -21570,9 +21576,10 @@ do_splash_page_del(char *url, FILE *stream, int len, char *boundary) {
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
@@ -26052,7 +26059,7 @@ static void do_get_diag_avg_data(char *url, FILE *stream) {
 
 FINISH:
     if (res==CODB_OK && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -26096,7 +26103,7 @@ static void do_get_diag_active_client(char *url, FILE *stream) {
 
 FINISH:
     if (res==CODB_OK && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -26193,7 +26200,7 @@ static void do_get_diag_content_data(char *url, FILE *stream) {
 
 FINISH:
     if (res==CODB_OK && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -26239,7 +26246,7 @@ static void do_get_diag_eth_traffic_data(char *url, FILE *stream) {
 
 FINISH:
     if (res==CODB_OK && retObj!=NULL) {
-        websWrite(stream, json_object_to_json_string(retObj), ret);
+        websWrite(stream, "%s",json_object_to_json_string(retObj));
     }
     else {
         websWrite(stream, "{}");
@@ -26378,9 +26385,10 @@ do_upload_wgc_config_post(char *url, FILE *stream, int len, char *boundary)
 						if(p)
 						{
 							*(p++) = '\0';
-							value = strstr(p, "\r\n\r\n") + 4;
-							if(value)
+							p = strstr(p, "\r\n\r\n");
+							if(p)
 							{
+								value = p + 4;
 								p = strstr(value, "\r");
 								if(p)
 								{
