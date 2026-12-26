@@ -1,9 +1,12 @@
-# Check for fnmatch - serial 13.  -*- coding: utf-8 -*-
+# fnmatch.m4
+# serial 21
+dnl Copyright (C) 2000-2007, 2009-2024 Free Software Foundation, Inc.
+dnl This file is free software; the Free Software Foundation
+dnl gives unlimited permission to copy and/or distribute it,
+dnl with or without modifications, as long as this notice is preserved.
+dnl This file is offered as-is, without any warranty.
 
-# Copyright (C) 2000-2007, 2009-2018 Free Software Foundation, Inc.
-# This file is free software; the Free Software Foundation
-# gives unlimited permission to copy and/or distribute it,
-# with or without modifications, as long as this notice is preserved.
+# Check for fnmatch
 
 # Autoconf defines AC_FUNC_FNMATCH, but that is obsolescent.
 # New applications should use the macros below instead.
@@ -14,6 +17,7 @@ AC_DEFUN([gl_FUNC_FNMATCH_POSIX],
   m4_divert_text([DEFAULTS], [gl_fnmatch_required=POSIX])
 
   AC_REQUIRE([gl_FNMATCH_H])
+  AC_REQUIRE([AC_CANONICAL_HOST])
   gl_fnmatch_required_lowercase=`
     echo $gl_fnmatch_required | LC_ALL=C tr '[[A-Z]]' '[[a-z]]'
   `
@@ -39,6 +43,8 @@ AC_DEFUN([gl_FUNC_FNMATCH_POSIX],
        AC_RUN_IFELSE(
          [AC_LANG_PROGRAM(
             [[#include <fnmatch.h>
+              #include <locale.h>
+              #include <stddef.h>
               static int
               y (char const *pattern, char const *string, int flags)
               {
@@ -59,69 +65,130 @@ AC_DEFUN([gl_FUNC_FNMATCH_POSIX],
               static char const bs_1[] = { '\\\\' - 1, 0 };
               static char const bs01[] = { '\\\\' + 1, 0 };
               int result = 0;
+              /* ==== Start of tests in the "C" locale ==== */
+              /* These are sanity checks. They all succeed on current platforms.  */
               if (!n ("a*", "", 0))
                 return 1;
               if (!y ("a*", "abc", 0))
                 return 1;
-              if (!y ("[/b", "[/b", 0)) /*"]]"*/ /* glibc Bugzilla bug 12378 */
-                return 1;
               if (!n ("d*/*1", "d/s/1", FNM_PATHNAME))
-                return 2;
+                return 1;
               if (!y ("a\\\\bc", "abc", 0))
-                return 3;
+                return 1;
               if (!n ("a\\\\bc", "abc", FNM_NOESCAPE))
-                return 3;
+                return 1;
               if (!y ("*x", ".x", 0))
-                return 4;
+                return 1;
               if (!n ("*x", ".x", FNM_PERIOD))
-                return 4;
+                return 1;
+              /* glibc bug <https://sourceware.org/bugzilla/show_bug.cgi?id=361>
+                 exists in glibc 2.3.3, fixed in glibc 2.5.  */
               if (!y (Apat, "\\\\", 0))
-                return 5;
+                result |= 2;
               if (!y (Apat, "A", 0))
-                return 5;
+                result |= 2;
               if (!y (apat, "\\\\", 0))
-                return 5;
+                result |= 2;
               if (!y (apat, "a", 0))
-                return 5;
+                result |= 2;
               if (!(n (Apat, A_1, 0) == ('A' < '\\\\')))
-                return 5;
+                result |= 2;
               if (!(n (apat, a_1, 0) == ('a' < '\\\\')))
-                return 5;
+                result |= 2;
               if (!(y (Apat, A01, 0) == ('A' < '\\\\')))
-                return 5;
+                result |= 2;
               if (!(y (apat, a01, 0) == ('a' < '\\\\')))
-                return 5;
+                result |= 2;
               if (!(y (Apat, bs_1, 0) == ('A' < '\\\\')))
-                return 5;
+                result |= 2;
               if (!(y (apat, bs_1, 0) == ('a' < '\\\\')))
-                return 5;
+                result |= 2;
               if (!(n (Apat, bs01, 0) == ('A' < '\\\\')))
-                return 5;
+                result |= 2;
               if (!(n (apat, bs01, 0) == ('a' < '\\\\')))
-                return 5;
-              $gl_fnmatch_gnu_start
-              if (!y ("xxXX", "xXxX", FNM_CASEFOLD))
+                result |= 2;
+              /* glibc bug <https://sourceware.org/bugzilla/show_bug.cgi?id=12378>
+                 exists in glibc 2.12, fixed in glibc 2.13.  */
+              if (!y ("[/b", "[/b", 0)) /*"]]"*/
+                result |= 4;
+              /* glibc bug <https://sourceware.org/bugzilla/show_bug.cgi?id=17062>
+                 is fixed in glibc 2.20.
+                 glibc bugs <https://sourceware.org/bugzilla/show_bug.cgi?id=18032>
+                            <https://sourceware.org/bugzilla/show_bug.cgi?id=18036>
+                 are fixed in glibc 2.22.
+                 These bugs are not easy to test for reliably (without mmap),
+                 therefore test the glibc version.  */
+              #if defined __GLIBC__
+              if (__GLIBC__ == 2 && __GLIBC_MINOR__ < 22)
+                result |= 4;
+              #endif
+              /* This test fails on FreeBSD 13.2, NetBSD 10.0, Cygwin 3.4.6.  */
+              if (!y ("[[:alnum:]]", "a", 0))
                 result |= 8;
+              $gl_fnmatch_gnu_start /* ==== Start of GNU extensions tests ==== */
+              /* Sanity checks, mainly to check the presence of the FNM_* macros.  */
+              if (!y ("xxXX", "xXxX", FNM_CASEFOLD))
+                result |= 64;
               if (!y ("a++(x|yy)b", "a+xyyyyxb", FNM_EXTMATCH))
-                result |= 16;
+                result |= 64;
               if (!n ("d*/*1", "d/s/1", FNM_FILE_NAME))
-                result |= 32;
+                result |= 64;
               if (!y ("*", "x", FNM_FILE_NAME | FNM_LEADING_DIR))
                 result |= 64;
               if (!y ("x*", "x/y/z", FNM_FILE_NAME | FNM_LEADING_DIR))
                 result |= 64;
               if (!y ("*c*", "c/x", FNM_FILE_NAME | FNM_LEADING_DIR))
                 result |= 64;
-              $gl_fnmatch_gnu_end
+              $gl_fnmatch_gnu_end /* ==== End of GNU extensions tests ==== */
+              /* ==== End of tests in the "C" locale ==== */
+              /* ==== Start of tests that require a specific locale ==== */
+              /* This test fails on Solaris 11.4.  */
+              if (setlocale (LC_ALL, "en_US.UTF-8") != NULL)
+                {
+                  if (!n ("[!a-z]", "", 0))
+                    result |= 16;
+                }
+              /* This test fails on NetBSD 10.0, Android 13.  */
+              if (setlocale (LC_ALL, "C.UTF-8") != NULL)
+                {
+                  if (!y ("x?y", "x\\303\\274y", 0))
+                    result |= 32;
+                }
+              /* ==== End of tests that require a specific locale ==== */
               return result;
             ]])],
          [eval "$gl_fnmatch_cache_var=yes"],
          [eval "$gl_fnmatch_cache_var=no"],
-         [eval "$gl_fnmatch_cache_var=\"guessing no\""])
+         [case "$host_os" in
+                                # Guess yes on musl systems.
+            *-musl* | midipix*) eval "$gl_fnmatch_cache_var=\"guessing yes\"" ;;
+                                # Guess no otherwise, even on glibc systems.
+            *)                  eval "$gl_fnmatch_cache_var=\"guessing no\"" ;;
+          esac
+         ])
       ])
     eval "gl_fnmatch_result=\"\$$gl_fnmatch_cache_var\""
-    if test "$gl_fnmatch_result" != yes; then
-      REPLACE_FNMATCH=1
+    case "$gl_fnmatch_result" in
+      *yes) ;;
+      *) REPLACE_FNMATCH=1 ;;
+    esac
+    dnl On AIX 7.2 in 32-bit mode, fnmatch()'s only POSIX compliance problem is
+    dnl that is does not support characters outside the Unicode BMP correctly.
+    dnl Test case: fnmatch ("x?y", "x\360\237\230\213y", 0) == 0
+    dnl This is due to wchar_t being only 16 bits wide.
+    AC_REQUIRE([gl_UCHAR_H])
+    if test $SMALL_WCHAR_T = 1; then
+      case "$host_os" in
+        cygwin*)
+          dnl On Cygwin < 3.5.0, the above $gl_fnmatch_result came out as 'no',
+          dnl On Cygwin >= 3.5.0, fnmatch supports all Unicode characters,
+          dnl despite wchar_t being only 16 bits wide (because internally it
+          dnl works on wint_t values).
+          ;;
+        *)
+          REPLACE_FNMATCH=1
+          ;;
+      esac
     fi
   fi
   if test $HAVE_FNMATCH = 0 || test $REPLACE_FNMATCH = 1; then
@@ -141,7 +208,5 @@ AC_DEFUN([gl_PREREQ_FNMATCH],
 [
   dnl Prerequisites of lib/fnmatch.c.
   AC_REQUIRE([AC_TYPE_MBSTATE_T])
-  AC_CHECK_DECLS([isblank], [], [], [[#include <ctype.h>]])
-  AC_CHECK_FUNCS_ONCE([btowc isblank iswctype mbsrtowcs mempcpy wmemchr wmemcpy wmempcpy])
-  AC_CHECK_HEADERS_ONCE([wctype.h])
+  AC_CHECK_FUNCS_ONCE([mbsrtowcs])
 ])

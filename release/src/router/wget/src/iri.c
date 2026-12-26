@@ -1,5 +1,6 @@
 /* IRI related functions.
-   Copyright (C) 2008-2011, 2015, 2018 Free Software Foundation, Inc.
+   Copyright (C) 2008-2011, 2015, 2018-2024 Free Software Foundation,
+   Inc.
 
 This file is part of GNU Wget.
 
@@ -137,7 +138,7 @@ do_conversion (const char *tocode, const char *fromcode, char const *in_org, siz
   if (cd == (iconv_t)(-1))
     {
       logprintf (LOG_VERBOSE, _("Conversion from %s to %s isn't supported\n"),
-                 quote (fromcode), quote (tocode));
+                 quote_n (0, fromcode), quote_n (1, tocode));
       *out = NULL;
       return false;
     }
@@ -189,10 +190,16 @@ do_conversion (const char *tocode, const char *fromcode, char const *in_org, siz
         {
           tooshort++;
           done = len;
-	  len = done + inlen * 2;
-	  s = xrealloc (s, len + 1);
-	  *out = s + done - outlen;
-	  outlen += inlen * 2;
+          len = done + inlen * 2;
+          char *s_new = xrealloc (s, len + 1);
+          if (s_new != s)
+            {
+              /* Help valgrind by initializing additional memory. */
+              s = s_new;
+              memset(s + done, 0, inlen * 2 + 1);
+            }
+          *out = s + done - outlen;
+          outlen += inlen * 2;
         }
       else /* Weird, we got an unspecified error */
         {

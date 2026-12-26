@@ -7934,8 +7934,15 @@ GeoIP-1.6.2-clean:
 	-@[ ! -f GeoIP-1.6.2/Makefile ] || $(MAKE) -C GeoIP-1.6.2 distclean
 	@rm -f GeoIP-1.6.2/stamp-h1
 
+AUTOMAKE_117 := $(shell automake --version 2>/dev/null | head -n1 | grep -q '1\.17' && echo yes)
+
 wget/Makefile.in: wget/Makefile.am
+ifeq ($(AUTOMAKE_117),yes)
+	@echo "==> automake 1.17 detected, running autoreconf"
 	cd wget && autoreconf -fi
+else
+	@echo "==> automake 1.17 NOT found, skip autoreconf"
+endif
 
 wget/Makefile: wget/Makefile.in
 	cd wget && $(CONFIGURE) \
@@ -7949,10 +7956,21 @@ wget/Makefile: wget/Makefile.in
 		LDFLAGS="$(EXTRALDFLAGS) -Wl,--gc-sections -L$(STAGEDIR)/usr/lib -pthread"
 
 wget: openssl zlib wget/Makefile
-	$(MAKE) $(PARALLEL_BUILD) -C $@
+ifeq ($(AUTOMAKE_117),yes)
+	$(MAKE) -C $@ $(PARALLEL_BUILD)
+else
+	$(MAKE) -C $@ ACLOCAL=true \
+          AUTOMAKE=true \
+          AUTOCONF=true \
+          AUTOHEADER=true $(PARALLEL_BUILD)
+endif
 
 wget-clean:
+ifeq ($(AUTOMAKE_117),yes)
 	[ ! -f wget/Makefile ] || $(MAKE) -C wget distclean
+else
+	[ ! -f wget/Makefile ] || $(MAKE) -C wget clean
+endif
 	@rm -f wget/Makefile
 
 wget-install:

@@ -1,9 +1,11 @@
-# getpass.m4 serial 16
-dnl Copyright (C) 2002-2003, 2005-2006, 2009-2018 Free Software Foundation,
+# getpass.m4
+# serial 20
+dnl Copyright (C) 2002-2003, 2005-2006, 2009-2024 Free Software Foundation,
 dnl Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
 dnl with or without modifications, as long as this notice is preserved.
+dnl This file is offered as-is, without any warranty.
 
 # Provide a getpass() function if the system doesn't have it.
 AC_DEFUN_ONCE([gl_FUNC_GETPASS],
@@ -12,6 +14,9 @@ AC_DEFUN_ONCE([gl_FUNC_GETPASS],
 
   dnl Persuade Solaris <unistd.h> and <stdlib.h> to declare getpass().
   AC_REQUIRE([gl_USE_SYSTEM_EXTENSIONS])
+
+  dnl Persuade Android <unistd.h> to not define getpass() as an inline function.
+  AC_DEFINE([NO_INLINE_GETPASS], [1], [Define to 1 on Android.])
 
   AC_CHECK_FUNCS_ONCE([getpass])
   if test $ac_cv_func_getpass = no; then
@@ -42,7 +47,7 @@ AC_DEFUN([gl_FUNC_GETPASS_GNU],
          [gl_cv_func_getpass_good=no])
       ])
     if test $gl_cv_func_getpass_good != yes; then
-      REPLACE_GETPASS=1
+      REPLACE_GETPASS_FOR_GETPASS_GNU=1
     fi
   fi
 ])
@@ -50,7 +55,7 @@ AC_DEFUN([gl_FUNC_GETPASS_GNU],
 # Prerequisites of lib/getpass.c.
 AC_DEFUN([gl_PREREQ_GETPASS], [
   AC_CHECK_HEADERS_ONCE([stdio_ext.h termios.h])
-  AC_CHECK_FUNCS_ONCE([__fsetlocking])
+  gl_CHECK_FUNCS_ANDROID([__fsetlocking], [[#include <stdio_ext.h>]])
   AC_CHECK_DECLS([__fsetlocking],,,
     [[#include <stdio.h>
       #if HAVE_STDIO_EXT_H
@@ -61,27 +66,7 @@ AC_DEFUN([gl_PREREQ_GETPASS], [
   AC_CHECK_DECLS_ONCE([fputs_unlocked])
   AC_CHECK_DECLS_ONCE([funlockfile])
   AC_CHECK_DECLS_ONCE([putc_unlocked])
-
-  dnl We can't use AC_CHECK_FUNC here, because tcgetattr() is defined as a
-  dnl static inline function when compiling for Android 4.4 or older.
-  AC_CACHE_CHECK([for tcgetattr], [gl_cv_func_tcgetattr],
-    [AC_LINK_IFELSE(
-       [AC_LANG_PROGRAM(
-          [[#include <termios.h>
-            struct termios x;
-          ]],
-          [[return tcgetattr(0,&x);]])
-       ],
-       [gl_cv_func_tcgetattr=yes],
-       [gl_cv_func_tcgetattr=no])
-    ])
-  if test $gl_cv_func_tcgetattr = yes; then
-    HAVE_TCGETATTR=1
-  else
-    HAVE_TCGETATTR=0
-  fi
-  AC_DEFINE_UNQUOTED([HAVE_TCGETATTR], [$HAVE_TCGETATTR],
-    [Define to 1 if the system has the 'tcgetattr' function.])
+  gl_HAVE_TCGETATTR
 
   dnl We can't use AC_CHECK_FUNC here, because tcsetattr() is defined as a
   dnl static inline function when compiling for Android 4.4 or older.
