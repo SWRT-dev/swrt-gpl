@@ -1128,7 +1128,7 @@ void websApply(webs_t wp, char_t *url)
 
      while (fgets(buf, sizeof(buf), fp))
      {
-	websWrite(wp, buf);
+	websWrite(wp, "%s", buf);
      }
 
      websDone(wp, 200);
@@ -1734,7 +1734,7 @@ ej_nvram_get_list_x(int eid, webs_t wp, int argc, char_t **argv)
 
 	wl_nband_to_wlx(name, name_tmp, sizeof(name_tmp));
 
-	ret += websWrite(wp, nvram_get_list_x(sid, name_tmp, which));
+	ret += websWrite(wp, "%s", nvram_get_list_x(sid, name_tmp, which));
 	return ret;
 }
 
@@ -2633,7 +2633,7 @@ ej_dump(int eid, webs_t wp, int argc, char_t **argv)
 				, nvram_safe_get("dsllog_fwver")
 				, nvram_safe_get("fb_comment")
 				);
-			ret += websWrite(wp, buf);
+			ret += websWrite(wp, "%s", buf);
 		}
 	}
 #else /* RTCONFIG_DSL */
@@ -2675,7 +2675,7 @@ ej_dump(int eid, webs_t wp, int argc, char_t **argv)
 				, nvram_safe_get("firmver"), nvram_safe_get("buildno"), nvram_safe_get("extendno")
 				, nvram_safe_get("fb_comment")
 				);
-			ret += websWrite(wp, buf);
+			ret += websWrite(wp, "%s", buf);
 		}
 	}
 #endif /* RTCONFIG_DSL */
@@ -12579,7 +12579,7 @@ static int ej_get_simact1_result(int eid, webs_t wp, int argc, char_t **argv){
 			if(len > 0){
 				if(buf[len] == '\n' || buf[len] == '\r')
 					buf[len] = '\0';
-				websWrite(wp, buf);
+				websWrite(wp, "%s", buf);
 				break;
 			}
 		}
@@ -12973,7 +12973,7 @@ ftpServerTree_cgi(webs_t wp, char_t *urlPrefix, char_t *webDir, int arg,
 		return 0;
 	}
 	else
-		websWrite(wp,buf);
+		websWrite(wp, "%s", buf);
 
 	return 0;
 }
@@ -31335,7 +31335,7 @@ void ej_cgi_get(int eid, webs_t wp, int argc, char **argv)
 
 	for (i = 0; i < argc; ++i) {
 		v = get_cgi(argv[i]);
-		if (v) ret += websWrite(wp, v);
+		if (v) ret += websWrite(wp, "%s", v);
 	}
 }
 
@@ -36368,7 +36368,7 @@ ej_get_wiredclientlist(int eid, webs_t wp, int argc, char **argv){
 	amasWiredClientList = json_object_new_object();
 	amasWiredClientList_status = get_amas_wired_client_info(amasWiredClientList, AMAS_JSON_PAP_KEY);
 	if(amasWiredClientList_status)
-		websWrite(wp, json_object_get_string(amasWiredClientList));
+		websWrite(wp, "%s", json_object_get_string(amasWiredClientList));
 	else
 		websWrite(wp, "{}");
 
@@ -37408,7 +37408,7 @@ ej_get_vpnc_status(int eid, webs_t wp, int argc, char **argv)
 		if(!prof[i].active)
 		{
 			snprintf(tmp, sizeof(tmp), i? "<5>0>%d": "5>0>%d", prof[i].vpnc_idx);
-			websWrite(wp, tmp);
+			websWrite(wp, "%s", tmp);
 		}
 		else
 		{
