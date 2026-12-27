@@ -292,7 +292,7 @@ if (!isSupport('entware')){
         return (item.url != "entware");
     });
 }
-if (!isSupport('swrtmesh')){
+if (!isSupport('swrtmesh1')){
     menuList = menuList.filter(function(item, index, array){
         return (item.url != "swrtmesh");
     });
@@ -395,7 +395,7 @@ if(system.currentOPMode.id != "RT"){
 			return (item.url != "swrtmesh");
 		});
 	}
-	if (!isSupport('swrtmesh')){
+	if (!isSupport('swrtmesh1')){
 		menuList = menuList.filter(function(item, index, array){
 			return (item.url != "swrtmesh");
 		});

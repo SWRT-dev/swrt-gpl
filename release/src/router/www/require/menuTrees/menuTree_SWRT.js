@@ -476,16 +476,16 @@ define(function(){
 					retArray.push("menu_UU");
 				}
 
-				if(!swrtmesh_support)
+				//if(!swrtmesh_support)
 					retArray.push("menu_SwrtMesh");
-				else{
-					if(smeshRouter_support){
-						if(!isSwMode("rt") && !isSwMode("ap"))
-							retArray.push("menu_SwrtMesh");
-					}
-					else if(smeshNode_support)
-						retArray.push("menu_SwrtMesh");
-				}
+				//else{
+				//	if(smeshRouter_support){
+				//		if(!isSwMode("rt") && !isSwMode("ap"))
+				//			retArray.push("menu_SwrtMesh");
+				//	}
+				//	else if(smeshNode_support)
+				//		retArray.push("menu_SwrtMesh");
+				//}
 
 				/* Operation Mode */
 				if(isSwMode("RP")){

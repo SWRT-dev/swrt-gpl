@@ -19315,10 +19315,10 @@ int init_nvram2(void)
 	int need_update = 0;
 #endif
 
-	if (nvram_match("x_Setting", "0")) {
+	//if (nvram_match("x_Setting", "0")) {
 		snprintf(ver, sizeof(ver), "%s.%s_%s", nvram_safe_get("firmver"), nvram_safe_get("buildno"), nvram_safe_get("extendno"));
 		nvram_set("innerver", ver);
-	}
+	//}
 
 	/* set default lan_hostname */
 	if (NEED_TO_SET_DEFAULT_VALUE("lan_hostname") || !nvram_invmatch("lan_hostname", "")) {

@@ -3,23 +3,24 @@
 
 ## 编译测试
 
-|型号|状态|
-|:--:|:-:|
-|rt-ac85p|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|r6800|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|rm-ac2100|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|jcg-q10pro|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|jcg-q20|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|h3c-tx1801|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|xm-cr660x|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|rt-ax53u|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|rm-ax6000|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|360t7|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|rt-ac82u|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|rt-ac95u|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|sbrac3200p|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|r7000p|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
-|xm-ax3600|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|CPU|型号|状态|
+|:-:|:-:|:-:|
+|mt7621|rt-ac85p|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7621|r6800|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7621|rm-ac2100|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7621|jcg-q10pro|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7621|jcg-q20|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7621|h3c-tx1801|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7621|xm-cr660x|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7621|rt-ax53u|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7986|rm-ax6000|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|mt7981|360t7|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|ipq40xx|rt-ac82u|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|ipq40xx|rt-ac95u|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|ipq807x|xm-ax3600|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|bcm470x|sbrac3200p|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|bcm470x|r7000p|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
+|grx500|rax40|[![Build testing](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml/badge.svg)](https://github.com/SWRT-dev/swrt-gpl/actions/workflows/github-actions.yml)|
 
 =======
 

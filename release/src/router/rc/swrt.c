@@ -1100,12 +1100,12 @@ void fix_boarddata(char *key, char *value)
 		l = strlen(value);
 		if(l != 17 && l != 12){
 			printf("The mac is wrong:%s\ntoolbox fix MAC AABB22334455\n", value);
-			return -1;
+			return;
 		}
 		for(i=0; i < l; i++){
 			if(!isxdigit(value[i]) && value[i] != ':' && value[i] != '-'){
 				printf("The mac is wrong:%s\ntoolbox fix MAC AABB22334455\n", value);
-				return -1;
+				return;
 			}
 		}
 		ether_atoe(value, mac_binary);
@@ -1882,6 +1882,8 @@ const unsigned int devpath_idx[4] = {3, 1, 4};	// 2.4G, 5G-1, 5G-2
 const unsigned int devpath_idx[4] = {0, 1};	// 2.4G, 5G
 #elif defined(GTBE96_AI)
 const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
+#else
+const unsigned int devpath_idx[4] = {0, 1};	// 2.4G, 5G
 #endif
 
 	if(which == SUFFIX_TXPWR){
@@ -1937,8 +1939,8 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 		case MODEL_RTAX68U:
 		case MODEL_RTAC68U_V4:
 		case MODEL_RTAX86U_PRO:
-		case MODEL_BT12:
 #if defined(RTCONFIG_HND_ROUTER_BE_4916)
+		case MODEL_BT12:
 		case MODEL_RTBE86U:
 #endif
 #if defined(RTAC3200) || defined(SBRAC3200P)
@@ -1974,11 +1976,13 @@ const unsigned int devpath_idx[4] = {3, 2, 4};  // 2.4G, 5G-1, 5G-2
 #endif
 			snprintf(buf, len, "%d:%s", unit + 1, str);
 			break;
-#if defined(GTAXE16000) || defined(GTAX11000_PRO) || defined(GT10) || defined(RTAX9000) || defined(GTBE98) || defined(RTBE96U) || defined(GTBE98_PRO) || defined(GTBE96) || defined(RTBE88U) || defined(BQ16) || defined(BQ16_PRO) || defined(BT10) || defined(GTBE19000) || defined(GTBE19000AI) || defined(GTBE96_AI)
+#if defined(GTAXE16000) || defined(GTAX11000_PRO) || defined(GT10) || defined(RTAX9000) || defined(RTCONFIG_HND_ROUTER_BE_4916)
 		case MODEL_GTAX11000_PRO:
 		case MODEL_GTAXE16000:
 		case MODEL_GT10:
+#if !defined(GT10)
 		case MODEL_RTAX9000:
+#endif
 #if defined(RTCONFIG_HND_ROUTER_BE_4916)
 		case MODEL_GTBE98:
 		case MODEL_GTBE98_PRO:

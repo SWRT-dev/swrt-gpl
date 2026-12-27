@@ -1,6 +1,18 @@
 name: Build testing 
 run-name: "Building images 🚀"
-on: [push, pull_request]
+on:
+    push:
+      paths-ignore:
+        - 'buildtools/*'
+        - 'doc/*'
+        - 'toolchain/*'
+        - '*.md'
+    pull_request:
+      paths-ignore:
+        - 'buildtools/*'
+        - 'doc/*'
+        - 'toolchain/*'
+        - '*.md'
 jobs:          
     build-job:
       name: Build
