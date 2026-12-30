@@ -1,4 +1,4 @@
-include ../common.mak
+include $(TOP)/.config
 
 SC_ARCH=armng
 ifeq ($(RTCONFIG_LANTIQ),y)
@@ -29,6 +29,18 @@ endif
 
 #export SC_BUILD=y
 all: versioncmp base64_encode resolveip sc_auth
+ifneq ($(wildcard perp/Makefile),)
+	$(MAKE) -C perp SWRT_SDK=y
+	$(STRIP) perp/perp/perpboot
+	$(STRIP) perp/perp/perpctl
+	$(STRIP) perp/perp/perpd
+	$(STRIP) perp/perp/perphup
+	$(STRIP) perp/perp/perpls
+	$(STRIP) perp/perp/perpok
+	$(STRIP) perp/perp/perpstat
+	$(STRIP) perp/perp/tinylog
+	$(STRIP) perp/lasagna/libasagna.so
+endif
 
 versioncmp:
 	$(CC) versioncmp.c -o versioncmp
@@ -67,6 +79,7 @@ else
 endif
 	install -d $(INSTALLDIR)/rom/etc/softcenter
 	install -d $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -d $(INSTALLDIR)/rom/etc/softcenter/init.d
 	install -d $(INSTALLDIR)/rom/etc/softcenter/res
 	install -d $(INSTALLDIR)/rom/etc/softcenter/res/layer
 	install -d $(INSTALLDIR)/rom/etc/softcenter/res/layer/mobile
@@ -75,6 +88,8 @@ endif
 	install -d $(INSTALLDIR)/rom/etc/softcenter/res/layer/theme/default
 	install -d $(INSTALLDIR)/rom/etc/softcenter/webs
 	install -d $(INSTALLDIR)/rom/etc/softcenter/perp
+	install -d $(INSTALLDIR)/rom/etc/softcenter/perp/.boot
+	install -d $(INSTALLDIR)/rom/etc/softcenter/perp/.control
 	install -d $(INSTALLDIR)/rom/etc/softcenter/scripts
 	install -d $(INSTALLDIR)/rom/etc/softcenter/ROG/res
 # softcenter
@@ -85,12 +100,37 @@ endif
 	install -m 0755 softcenter/automount.sh $(INSTALLDIR)/rom/etc/softcenter
 #	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/jq $(INSTALLDIR)/rom/etc/softcenter/bin
 #	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/sc_auth $(INSTALLDIR)/rom/etc/softcenter/bin
+ifneq ($(wildcard perp/Makefile),)
+	install -m 0755 perp/perp/perpboot $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/perp/perpctl $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/perp/perpd $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/perp/perphup $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/perp/perpls $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/perp/perpok $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/perp/perpstat $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/perp/tinylog $(INSTALLDIR)/usr/sbin
+	install -m 0755 perp/lasagna/libasagna.so $(INSTALLDIR)/usr/lib
+else
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/perpboot $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/perpctl $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/perpd $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/perphup $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/perpls $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/perpok $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/perpstat $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/bin_arch/$(SC_ARCH)/tinylog $(INSTALLDIR)/rom/etc/softcenter/bin
+endif
 	install -m 0755 softcenter/bin/softcenter.sh $(INSTALLDIR)/rom/etc/softcenter/bin
 	install -m 0755 softcenter/bin/softcenter-mount.sh $(INSTALLDIR)/rom/etc/softcenter/bin
 	install -m 0755 softcenter/bin/softcenter-net.sh $(INSTALLDIR)/rom/etc/softcenter/bin
 	install -m 0755 softcenter/bin/softcenter-wan.sh $(INSTALLDIR)/rom/etc/softcenter/bin
 	install -m 0755 softcenter/bin/softcenter-services.sh $(INSTALLDIR)/rom/etc/softcenter/bin
 	install -m 0755 softcenter/bin/softcenter-unmount.sh $(INSTALLDIR)/rom/etc/softcenter/bin
+	install -m 0755 softcenter/init.d/V01prepd.sh $(INSTALLDIR)/rom/etc/softcenter/init.d
+	install -m 0755 softcenter/perp/perp.sh $(INSTALLDIR)/rom/etc/softcenter/perp
+	install -m 0755 softcenter/perp/.boot/rc.log $(INSTALLDIR)/rom/etc/softcenter/perp/.boot
+	install -m 0755 softcenter/perp/.boot/rc.perp $(INSTALLDIR)/rom/etc/softcenter/perp/.boot
+	install -m 0755 softcenter/perp/.control/perpd.pid $(INSTALLDIR)/rom/etc/softcenter/perp/.control
 	install -m 0755 softcenter/res/sc1CN.json $(INSTALLDIR)/rom/etc/softcenter/res
 	install -m 0755 softcenter/res/sc1EN.json $(INSTALLDIR)/rom/etc/softcenter/res
 	install -m 0755 softcenter/res/sc1TW.json $(INSTALLDIR)/rom/etc/softcenter/res

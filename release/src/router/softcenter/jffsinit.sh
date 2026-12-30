@@ -4,9 +4,9 @@
 SPACE_AVAL=$(df|grep -w "/jffs$" | awk '{print $2}')
 SC_MOUNT=$(nvram get sc_mount)
 IS_INSTALLED=$(nvram get sc_installed)
-PLUGINS=$(find /jffs/softcenter/webs/ -name 'Module_*.asp' 2>/dev/null)
 [ -f /jffs/softcenter/.sc_mounted ] && IS_MOUNTED="1" || IS_MOUNTED="0"
 [ -f /jffs/softcenter/.sc_cifs ] && IS_CIFS="1" || IS_CIFS="0"
+[ -f /jffs/softcenter/.soft_ver ] && CUR_VER=`cat /jffs/softcenter/.soft_ver` || CUR_VER=0
 
 set_skin(){
 	local UI_TYPE=ASUSWRT
@@ -58,6 +58,7 @@ if [ $SPACE_AVAL -gt 10240 -a "$SC_MOUNT" == "0" -a "$IS_MOUNTED" == "0" ];then
 	mkdir -p /jffs/softcenter/init.d
 	mkdir -p /jffs/softcenter/bin
 	mkdir -p /jffs/softcenter/etc
+	mkdir -p /jffs/softcenter/perp
 	mkdir -p /jffs/softcenter/scripts
 	mkdir -p /jffs/softcenter/webs
 	mkdir -p /jffs/softcenter/res
@@ -82,6 +83,7 @@ elif [ "$SC_MOUNT" == "2" ];then
 	mkdir -p /jffs/softcenter/init.d
 	mkdir -p /jffs/softcenter/bin
 	mkdir -p /jffs/softcenter/etc
+	mkdir -p /jffs/softcenter/perp
 	mkdir -p /jffs/softcenter/scripts
 	mkdir -p /jffs/softcenter/webs
 	mkdir -p /jffs/softcenter/res
@@ -121,6 +123,7 @@ elif [ "$SC_MOUNT" == "1" ];then
 		mkdir -p /jffs/softcenter/init.d
 		mkdir -p /jffs/softcenter/configs
 		mkdir -p /jffs/softcenter/ss
+		mkdir -p /jffs/softcenter/perp
 		ln -sf $usb_disk/bin /jffs/softcenter/
 		ln -sf $usb_disk/res /jffs/softcenter/
 		ln -sf $usb_disk/webs /jffs/softcenter/
@@ -153,12 +156,14 @@ else
 	exit 1
 fi
 cp -rf /rom/etc/softcenter/automount.sh /jffs/softcenter/
-if [ "$PLUGINS" = "" ];then
+#clean install or upgrade
+if [ "$CUR_VER" == "0" ] || [ "$(versioncmp ${CUR_VER} 1.5.8)" == "1" ];then
 	cp -rf /rom/etc/softcenter/scripts/* /jffs/softcenter/scripts/
 	cp -rf /rom/etc/softcenter/res/* /jffs/softcenter/res/
 	cp -rf /rom/etc/softcenter/webs/* /jffs/softcenter/webs/
 	cp -rf /rom/etc/softcenter/bin/* /jffs/softcenter/bin/
-
+	cp -rf /rom/etc/softcenter/init.d/* /jffs/softcenter/init.d/
+	cp -rf /rom/etc/softcenter/perp/. /jffs/softcenter/perp/
 	set_skin
 fi
 cd /jffs/softcenter/bin && ln -sf /usr/sbin/base64_encode base64_encode
@@ -172,6 +177,7 @@ chmod 755 /jffs/softcenter/scripts/*.sh
 chmod 755 /jffs/softcenter/configs/*.sh
 chmod 755 /jffs/softcenter/bin/*
 chmod 755 /jffs/softcenter/init.d/*
+chmod 755 /jffs/softcenter/perp/perp.sh
 chmod 755 /jffs/softcenter/automount.sh
 echo 1.5.8 > /jffs/softcenter/.soft_ver
 dbus set softcenter_api="1.5"
